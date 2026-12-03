@@ -51678,5 +51678,476 @@ html.xc41-pro #panel {
 })();
 
 </script>
+
+<style id="b48Style">
+/* batch48 · 新骨架（1163 阶段一）：顶栏＋元素栈＋检查器壳＋一键全清＋表演模式框架 */
+#b48Top{position:fixed;top:0;left:0;right:0;height:48px;z-index:1400;display:flex;align-items:center;gap:10px;padding:0 12px;background:rgba(10,13,26,.88);border-bottom:1px solid rgba(120,140,255,.22);backdrop-filter:blur(10px);box-sizing:border-box;font-size:14px;color:#e8ecff}
+#b48Top .b48-logo{font-weight:700;letter-spacing:.06em;white-space:nowrap;color:#fff}
+#b48Search{flex:1;max-width:520px;height:32px;border-radius:16px;border:1px solid rgba(120,140,255,.35);background:rgba(255,255,255,.07);color:#e8ecff;padding:0 14px;font-size:13px;outline:none}
+#b48Search::placeholder{color:#9aa5cc}
+#b48Top .b48-tbtn{height:34px;padding:0 14px;border-radius:17px;border:1px solid rgba(120,140,255,.35);background:rgba(255,255,255,.08);color:#e8ecff;font-size:13px;cursor:pointer;white-space:nowrap}
+#b48Top .b48-tbtn:active{transform:scale(.97)}
+#b48BtnRec.rec{border-color:#ff5a5a;color:#ffb3b3;background:rgba(255,60,60,.14)}
+.b48-wall{position:fixed;top:56px;bottom:64px;z-index:1350;background:rgba(10,13,26,.9);border:1px solid rgba(120,140,255,.22);border-radius:14px;backdrop-filter:blur(10px);color:#e8ecff;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+#b48Stack{left:8px}
+#b48Insp{right:8px}
+.b48-wall-h{display:flex;align-items:center;gap:6px;padding:9px 10px;border-bottom:1px solid rgba(120,140,255,.16);cursor:default;user-select:none}
+.b48-wall-t{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden}
+.b48-wall-h .b48-hb{margin-left:auto;display:flex;gap:4px}
+.b48-wall-h button{width:26px;height:24px;border-radius:7px;border:1px solid rgba(120,140,255,.3);background:rgba(255,255,255,.06);color:#cfd7ff;font-size:12px;cursor:pointer;line-height:1}
+.b48-wall-b{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px}
+.b48-drag{position:absolute;top:48px;bottom:0;width:10px;cursor:ew-resize;z-index:3}
+.b48-wall.rail .b48-drag{display:none}
+.b48-wall.rail .b48-hb-max{display:none}
+#b48Stack .b48-drag{right:0}
+#b48Insp .b48-drag{left:0}
+.b48-item{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;margin:0 0 6px;border-radius:10px;border:1px solid rgba(120,140,255,.16);background:rgba(255,255,255,.05);color:#e8ecff;font-size:13px;cursor:pointer;text-align:left;box-sizing:border-box}
+.b48-item .b48-ic{font-size:16px;width:20px;text-align:center;flex:none}
+.b48-item.on{border-color:#6f8dff;background:rgba(111,141,255,.18)}
+.b48-item .b48-st{margin-left:auto;font-size:11px;color:#9fe8b1;flex:none}
+.b48-wall.rail .b48-item{padding:9px 0;justify-content:center}
+.b48-wall.rail .b48-item .b48-lb,.b48-wall.rail .b48-item .b48-st,.b48-wall.rail .b48-wall-t,.b48-wall.rail .b48-insp-b{display:none}
+.b48-wall.rail .b48-wall-h{justify-content:center;padding:9px 2px}
+.b48-wall.rail .b48-wall-h .b48-hb{margin-left:0}
+.b48-insp-cur{font-size:12px;color:#9aa5cc;padding:2px 2px 8px}
+.b48-insp-b{font-size:13px;line-height:1.65;color:#dbe2ff}
+.b48-insp-b .b48-go{margin-top:10px;width:100%;height:36px;border-radius:10px;border:1px solid rgba(120,140,255,.4);background:rgba(111,141,255,.16);color:#fff;font-size:13px;cursor:pointer}
+.b48-insp-b .b48-note{color:#8b96bd;font-size:12px;margin-top:8px}
+#b48Clear{position:fixed;right:18px;bottom:18px;z-index:1450;width:60px;height:60px;border-radius:50%;border:1px solid rgba(120,140,255,.45);background:rgba(16,20,40,.92);color:#e8ecff;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 6px 22px rgba(0,0,0,.45);transition:right .25s}
+#b48Clear .b48-ci{font-size:19px;line-height:1}
+#b48Clear.shift{right:278px}
+.b48-hl{outline:3px solid #ffd94d !important;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,217,77,.25),0 0 24px rgba(255,217,77,.45) !important;transition:outline-color .3s}
+/* 表演模式：只藏不改状态，摘类即逐件原样恢复 */
+html.b48-perf #b48Top,html.b48-perf #b48Stack,html.b48-perf #b48Insp,html.b48-perf #b48Clear,html.b48-perf #panel,html.b48-perf #xc40Bar,html.b48-perf #xc40Ball,html.b48-perf #b21ModeBar,html.b48-perf #b21BandWrap,html.b48-perf #b21MenuImp,html.b48-perf #b21MenuExp,html.b48-perf #b47Card,html.b48-perf #b47Pill,html.b48-perf #b24SummonBtn{visibility:hidden !important;pointer-events:none !important}
+#b48Perf{position:fixed;inset:auto 0 0 0;z-index:3000;display:none;justify-content:center;pointer-events:none}
+html.b48-perf #b48Perf{display:flex}
+.b48-perf-in{display:flex;align-items:center;gap:10px;margin-bottom:16px;pointer-events:auto}
+#b48PerfStop{height:44px;padding:0 22px;border-radius:22px;border:1px solid rgba(255,255,255,.4);background:rgba(10,12,24,.72);color:#fff;font-size:15px;cursor:pointer}
+#b48PerfRec{display:none;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:16px;background:rgba(10,12,24,.6);color:#ffb3b3;font-size:13px}
+#b48PerfRec.on{display:flex}
+#b48PerfRec .b48-dot{width:9px;height:9px;border-radius:50%;background:#ff4040;animation:b48blink 1.1s infinite}
+@keyframes b48blink{50%{opacity:.25}}
+#b48PerfGes{display:none;height:32px;padding:0 13px;border-radius:16px;background:rgba(10,12,24,.55);color:#dbe2ff;font-size:13px;align-items:center}
+#b48PerfGes.on{display:flex}
+@media (max-width:760px){#b48Search{max-width:none}.b48-wall{bottom:120px}}
+
+</style>
+<script id="b48Script">
+/* ================= batch48 · 新骨架（1163 阶段一） =================
+   Add-on layer only: main script and batches 1-47 untouched; stripping
+   this layer returns the gesture-tuned baseline byte-identical.
+
+   What this layer builds (决策版阶段一）:
+   1) 顶栏：搜索框占位（阶段七上线，先给明话）、🎙小星（点真实「小星」钮，
+      同 b40 路由）、⏺录制（点真实 #btnRecord）、⚙设置（点真实 #b21BandSet）。
+   2) 元素栈壳（左墙）：造型/照片/音乐/手势/特效/轨道/节目单/出片八条，
+      点选＝深链：点真实模式钮/主页 tile 打开其现有控件组所在面板并高亮，
+      不搬控件本体、不造平行参数。
+   3) 检查器壳（右墙）：显示当前选中对象名与它参数的老家，一键再达。
+   4) 两面墙 B7 三件套：拖边改宽、收成窄轨、最大化，双击标题栏切换
+      最大化；宽度/收起/最大化状态存本机键 b48Walls（非 gt，不进同步）。
+   5) 右下一键全清：只收 UI 呈现层（面板/旧壳条/手势卡/本层两墙收轨），
+      不动节目单播放、音乐、参数、存档、录制；清完给回执。
+   6) 表演模式框架（状态机）：信号＝手势开（#camWrap.on）或录制中
+      （#btnRecord 文案含「录屏中」，与 b20 同一现成信号）。任一在→
+      html 加 b48-perf，CSS 只藏不改状态；只留本层 HUD（停止钮＋录制
+      红点秒数＋半透明手势状态条）；信号全灭→摘类，界面逐件原样恢复。
+      与 b20 的录制全清是两套独立类，互不摘对方的类。
+   保护接口一概不碰；语音链路不碰；新钮文案避开「分享」二字。 */
+(function () {
+  'use strict';
+  if (window.__b48) return;
+  function $(id) { return document.getElementById(id); }
+  function ce(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function toast48(msg, ms) {
+    try {
+      var t = $('toast');
+      if (t) { t.textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, ms || 2800); }
+    } catch (e) {}
+  }
+  function ready() { return window.__gtReady === true && !!$('panel'); }
+  function clickEl(el) { if (!el) return false; el.click(); return true; }
+  function modeBtn(m) { return document.querySelector('.b21-mode[data-mode="' + m + '"]'); }
+
+  /* ---------------- walls state (device-local, non-gt) ---------------- */
+  var W = { sw: 208, iw: 264, sRail: false, iRail: false, sMax: false, iMax: false };
+  try { var saved = JSON.parse(lsGet('b48Walls') || 'null'); if (saved) for (var k in W) if (typeof saved[k] === typeof W[k]) W[k] = saved[k]; } catch (e) {}
+  function saveW() { lsSet('b48Walls', JSON.stringify(W)); }
+
+  var B48 = { version: 'batch48-shell1', sel: null, perf: { on: false, ges: false, rec: false, recT0: 0 }, lastHl: null, built: false };
+  window.__b48 = B48;
+
+  /* ---------------- deep-link routing (real clicks only) ---------------- */
+  function visiblePageOf(el) {
+    var n = el;
+    while (n && n !== document.body) {
+      if (n.id && /^(pg|b\d+pg)/.test(n.id) && getComputedStyle(n).display !== 'none' && n.offsetHeight > 0) return n;
+      n = n.parentElement;
+    }
+    return null;
+  }
+  function findGroup(page, hint) {
+    if (!page) return null;
+    var heads = page.querySelectorAll('.p-ghead');
+    for (var i = 0; i < heads.length; i++) {
+      if (hint && (heads[i].textContent || '').indexOf(hint) >= 0) return heads[i].nextElementSibling || heads[i];
+    }
+    return page.querySelector('.p-gbody') || page;
+  }
+  var hlTimer = null;
+  function highlight(el) {
+    if (!el) return;
+    document.querySelectorAll('.b48-hl').forEach(function (x) { x.classList.remove('b48-hl'); });
+    try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    el.classList.add('b48-hl');
+    B48.lastHl = el;
+    if (hlTimer) clearTimeout(hlTimer);
+    hlTimer = setTimeout(function () { el.classList.remove('b48-hl'); }, 2600);
+  }
+  function trulyVisible(el) {
+    if (!el) return false;
+    var n = el;
+    while (n && n !== document.body) { if (getComputedStyle(n).display === 'none') return false; n = n.parentElement; }
+    return el.offsetHeight > 0;
+  }
+  function visibleBtnByText(txt) {
+    var btns = document.querySelectorAll('#panel button');
+    for (var i = 0; i < btns.length; i++) { if ((btns[i].textContent || '').trim() === txt && trulyVisible(btns[i])) return btns[i]; }
+    return null;
+  }
+  function groupOf(el) {
+    var n = el;
+    while (n && n !== document.body) { if (n.classList && n.classList.contains('p-gbody')) return n; n = n.parentElement; }
+    return el;
+  }
+  function visiblePageAny() {
+    var pages = document.querySelectorAll('#panel [id^="pg"], #panel [id^="b"][id*="pg"]');
+    for (var i = 0; i < pages.length; i++) { if (pages[i].id !== 'pgHome' && trulyVisible(pages[i])) return pages[i]; }
+    return null;
+  }
+  function tileByText(txt, avoid) {
+    var tiles = document.querySelectorAll('#pgHome .pg-tile');
+    var loose = null;
+    for (var i = 0; i < tiles.length; i++) {
+      var t = (tiles[i].textContent || '');
+      if (t.indexOf(txt) < 0) continue;
+      if (avoid && t.indexOf(avoid) >= 0) { if (!loose) loose = tiles[i]; continue; }
+      return tiles[i];
+    }
+    return loose;
+  }
+  function chipByText(txt) {
+    var chips = document.querySelectorAll('#panel .b21-chip, #b21ChipRow .b21-chip');
+    for (var i = 0; i < chips.length; i++) { if ((chips[i].textContent || '').trim() === txt) return chips[i]; }
+    return null;
+  }
+  function after(ms, fn) { setTimeout(fn, ms); }
+
+  var ITEMS = [
+    { id: 'shape', ic: '🎄', name: '造型', home: '造型页 · 造型与颜色各组', route: function (done) {
+        modeRoute('shape', 'b22pg-shape', function () { highlight(findGroup($('b22pg-shape'))); }, done);
+      } },
+    { id: 'photo', ic: '🖼️', name: '照片', home: '照片页 · 照片各组', route: function (done) {
+        modeRoute('photo', 'b22pg-photo', function () { highlight(findGroup($('b22pg-photo'))); }, done);
+      } },
+    { id: 'music', ic: '🎵', name: '音乐', home: '更多页 · 音乐组（开关/导入/曲目都在那儿）', route: function (done) {
+        modeRoute('more', 'b22pg-more', function () {
+          clickEl(chipByText('音乐'));
+          after(500, function () {
+            var b = visibleBtnByText('导入音乐');
+            highlight(b ? groupOf(b) : (findGroup($('b22pg-more'), '音乐') || chipByText('音乐')));
+          });
+        }, done);
+      } },
+    { id: 'gesture', ic: '🖐', name: '手势', home: '面板动作栏 · 开启手势钮（调校在面板手势区）', route: function (done) {
+        modeRoute('act', 'b22pg-act', function () {
+          var b = $('btnGesture');
+          highlight(trulyVisible(b) ? b : findGroup($('b22pg-act')));
+        }, done);
+      } },
+    { id: 'fx', ic: '✨', name: '特效', home: '特效页 · 特效与背景各组', route: function (done) {
+        tileRoute(tileByText('特效', 'HTML'), function () {
+          highlight(findGroup(visiblePageAny()) || tileByText('特效', 'HTML'));
+        }, done);
+      } },
+    { id: 'orbit', ic: '🪐', name: '轨道', home: '特效页 · 轨道环', route: function (done) {
+        tileRoute(tileByText('特效', 'HTML'), function () {
+          var btns = document.querySelectorAll('#panel button');
+          var chip = null;
+          for (var i = 0; i < btns.length; i++) { if ((btns[i].textContent || '').trim() === '轨道环') { chip = btns[i]; break; } }
+          /* 逐层展开压住它的折叠头（.b18-fhead / .p-ghead），最多三层 */
+          var guard = 0;
+          while (chip && !trulyVisible(chip) && guard < 3) {
+            guard++;
+            var n = chip.parentElement, head = null;
+            while (n && n !== document.body) {
+              if (getComputedStyle(n).display === 'none') {
+                var pv = n.previousElementSibling;
+                if (pv && (pv.classList.contains('b18-fhead') || pv.classList.contains('p-ghead') || pv.tagName === 'BUTTON')) { head = pv; }
+                break;
+              }
+              n = n.parentElement;
+            }
+            if (!head) break;
+            head.click();
+            /* 展开动画是同步改 display 的居多；下一轮 while 复查 */
+          }
+          highlight(trulyVisible(chip) ? chip : findGroup(visiblePageAny()));
+        }, done);
+      } },
+    { id: 'plist', ic: '🎬', name: '节目单', home: '节目单页 · 整单编排', route: function (done) {
+        tileRoute(tileByText('节目单'), function () {
+          highlight(findGroup(visiblePageAny()) || tileByText('节目单'));
+        }, done);
+      } },
+    { id: 'film', ic: '🎞️', name: '出片', home: '出片页 · 录屏与导出（录制钮在顶栏也有）', route: function (done) {
+        modeRoute('film', 'b22pg-film', function () {
+          var b = $('btnRecord');
+          highlight(trulyVisible(b) ? b : findGroup($('b22pg-film')));
+        }, done);
+      } }
+  ];
+  function itemById(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
+
+  /* ---------------- top bar ---------------- */
+  function openStar() {
+    /* 真入口＝b30 托盘「💬 小星」钮；其次找文本为小星的钮；再兜底召唤钮（与 b40 路由同序） */
+    var t = $('b30TrayBtn'); if (t) { t.click(); return; }
+    var btns = document.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) { if ((btns[i].textContent || '').trim() === '小星') { btns[i].click(); return; } }
+    var sb = $('b24SummonBtn'); if (sb) sb.click();
+  }
+  /* 模式钮是开关式（同页再点会关）：点后自检目标页真可见且面板开着，否则再点一次 */
+  function modeRoute(mode, pageId, targetFn, done) {
+    clickEl(modeBtn(mode));
+    after(650, function () {
+      var pg = $(pageId);
+      var ok = pg && trulyVisible(pg) && $('panel').classList.contains('open');
+      if (!ok) { clickEl(modeBtn(mode)); after(650, function () { targetFn(); done && done(); }); }
+      else { targetFn(); done && done(); }
+    });
+  }
+  function tileRoute(tile, targetFn, done) {
+    clickEl(tile);
+    after(800, function () {
+      if (!visiblePageAny()) { clickEl(tile); after(800, function () { targetFn(); done && done(); }); }
+      else { targetFn(); done && done(); }
+    });
+  }
+  function buildTop() {
+    var top = ce('div'); top.id = 'b48Top';
+    top.appendChild(ce('span', 'b48-logo', '✦ 星辰粒子'));
+    var inp = ce('input'); inp.id = 'b48Search'; inp.type = 'text'; inp.placeholder = '搜功能、参数…'; inp.setAttribute('aria-label', '搜功能、参数');
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { toast48('搜索马上就来（阶段七上线），先点左边元素栈找功能', 3200); inp.blur(); } });
+    inp.addEventListener('click', function () { toast48('搜索马上就来（阶段七上线），先点左边元素栈找功能', 2600); });
+    top.appendChild(inp);
+    var bs = ce('button', 'b48-tbtn', '🎙 小星'); bs.type = 'button'; bs.id = 'b48BtnStar';
+    bs.addEventListener('click', openStar);
+    top.appendChild(bs);
+    var br = ce('button', 'b48-tbtn', '⏺ 录制'); br.type = 'button'; br.id = 'b48BtnRec';
+    br.addEventListener('click', function () { clickEl($('btnRecord')); });
+    top.appendChild(br);
+    var bg = ce('button', 'b48-tbtn', '⚙ 设置'); bg.type = 'button'; bg.id = 'b48BtnSet';
+    bg.addEventListener('click', function () { clickEl($('b21BandSet')); });
+    top.appendChild(bg);
+    document.body.appendChild(top);
+  }
+
+  /* ---------------- walls ---------------- */
+  var stackEl = null, inspEl = null, inspBody = null, inspCur = null;
+  function applyWall(el, wkey, maxW) {
+    var rail = W[wkey + 'Rail'], max = W[wkey + 'Max'];
+    el.classList.toggle('rail', !!rail);
+    el.style.width = rail ? '46px' : (max ? maxW + 'px' : W[wkey + 'w'] + 'px');
+  }
+  function applyWalls() {
+    if (stackEl) applyWall(stackEl, 's', 380);
+    if (inspEl) applyWall(inspEl, 'i', 560);
+    if (stackEl) stackEl.querySelector('.b48-hb-max').textContent = W.sMax ? '还原' : '大';
+    if (inspEl) inspEl.querySelector('.b48-hb-max').textContent = W.iMax ? '还原' : '大';
+  }
+  function wallHead(title, wkey) {
+    var h = ce('div', 'b48-wall-h');
+    h.appendChild(ce('span', 'b48-wall-t', title));
+    var hb = ce('div', 'b48-hb');
+    var bRail = ce('button', null, '—'); bRail.type = 'button'; bRail.title = '收成窄轨/展开';
+    bRail.addEventListener('click', function () { W[wkey + 'Rail'] = !W[wkey + 'Rail']; saveW(); applyWalls(); });
+    hb.appendChild(bRail);
+    var bMax = ce('button', 'b48-hb-max', '大'); bMax.type = 'button'; bMax.title = '最大化/还原';
+    bMax.addEventListener('click', function () { W[wkey + 'Max'] = !W[wkey + 'Max']; if (W[wkey + 'Max']) W[wkey + 'Rail'] = false; saveW(); applyWalls(); });
+    hb.appendChild(bMax);
+    h.appendChild(hb);
+    h.addEventListener('dblclick', function (e) { if (e.target.tagName !== 'BUTTON') { W[wkey + 'Max'] = !W[wkey + 'Max']; if (W[wkey + 'Max']) W[wkey + 'Rail'] = false; saveW(); applyWalls(); } });
+    return h;
+  }
+  function dragHandle(el, wkey, side) {
+    var d = ce('div', 'b48-drag');
+    d.addEventListener('pointerdown', function (e) {
+      if (W[wkey + 'Rail'] || W[wkey + 'Max']) return;
+      e.preventDefault();
+      var startX = e.clientX, startW = el.offsetWidth;
+      function mv(ev) {
+        var dx = side === 'left' ? (ev.clientX - startX) : (startX - ev.clientX);
+        var nw = clamp(startW + dx, 140, 560);
+        W[wkey + 'w'] = nw; el.style.width = nw + 'px';
+      }
+      function up() {
+        document.removeEventListener('pointermove', mv);
+        document.removeEventListener('pointerup', up);
+        saveW();
+      }
+      document.addEventListener('pointermove', mv);
+      document.addEventListener('pointerup', up);
+    });
+    el.appendChild(d);
+  }
+  function selectItem(it, focusPanel) {
+    B48.sel = it.id;
+    stackEl.querySelectorAll('.b48-item').forEach(function (b) { b.classList.toggle('on', b.dataset.id === it.id); });
+    inspCur.textContent = '正在调：' + it.name;
+    inspBody.innerHTML = '';
+    inspBody.appendChild(ce('div', null, '参数老家：' + it.home + '。'));
+    var go = ce('button', 'b48-go', '在原面板里打开它'); go.type = 'button';
+    go.addEventListener('click', function () { it.route(); });
+    inspBody.appendChild(go);
+    inspBody.appendChild(ce('div', 'b48-note', '阶段一是骨架：参数还在老家那边调，这边先负责带你直达并高亮；控件搬家在后面阶段。'));
+    if (focusPanel !== false) it.route();
+  }
+  function buildWalls() {
+    stackEl = ce('div', 'b48-wall'); stackEl.id = 'b48Stack';
+    stackEl.appendChild(wallHead('元素', 's'));
+    var list = ce('div', 'b48-wall-b');
+    ITEMS.forEach(function (it) {
+      var b = ce('button', 'b48-item'); b.type = 'button'; b.dataset.id = it.id;
+      b.innerHTML = '<span class="b48-ic">' + it.ic + '</span><span class="b48-lb">' + it.name + '</span><span class="b48-st"></span>';
+      b.addEventListener('click', function () { selectItem(it); });
+      list.appendChild(b);
+    });
+    stackEl.appendChild(list);
+    dragHandle(stackEl, 's', 'left');
+    document.body.appendChild(stackEl);
+
+    inspEl = ce('div', 'b48-wall'); inspEl.id = 'b48Insp';
+    inspEl.appendChild(wallHead('检查器', 'i'));
+    var ib = ce('div', 'b48-wall-b');
+    inspCur = ce('div', 'b48-insp-cur', '正在调：舞台（未选中元素）');
+    ib.appendChild(inspCur);
+    inspBody = ce('div', 'b48-insp-b', '点左边元素栈里的任何一个，这边就告诉你它的参数在哪儿，并带你直达。录制、出片在顶栏和面板动作栏。');
+    ib.appendChild(inspBody);
+    inspEl.appendChild(ib);
+    dragHandle(inspEl, 'i', 'right');
+    document.body.appendChild(inspEl);
+    applyWalls();
+  }
+
+  /* ---------------- one-click clear (UI presentation layer only) ---------------- */
+  function panelCollapseBtn() {
+    var p = $('panel'); if (!p) return null;
+    var btns = p.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) { if ((btns[i].textContent || '').trim() === '收起') return btns[i]; }
+    return null;
+  }
+  function clearAll() {
+    var closed = [];
+    var p = $('panel');
+    if (p && p.classList.contains('open')) { if (clickEl(panelCollapseBtn())) closed.push('面板'); }
+    try { if (window.__b40 && __b40.state().barOpen) { __b40.toggle(); closed.push('旧控制条'); } } catch (e) {}
+    var card = $('b47Card');
+    if (card && card.style.display !== 'none') { var x = card.querySelector('.b47-card-x'); if (clickEl(x)) closed.push('手势状态卡'); }
+    ['b21MenuImp', 'b21MenuExp'].forEach(function (id) { var m = $(id); if (m && getComputedStyle(m).display !== 'none') { m.style.display = 'none'; closed.push('菜单'); } });
+    if (!W.sRail || !W.iRail) { W.sRail = true; W.iRail = true; saveW(); applyWalls(); closed.push('两面墙'); }
+    B48.lastClear = { at: Date.now(), closed: closed };
+    toast48(closed.length ? ('已收起：' + closed.join('、') + '。节目单、音乐、参数、录制都没动') : '界面已经是干净的了', 3400);
+  }
+  function buildClear() {
+    var b = ce('button', null, '<span class="b48-ci">🧹</span><span>全清</span>');
+    b.type = 'button'; b.id = 'b48Clear'; b.title = '一键全清：只收界面，不动播放与参数';
+    b.addEventListener('click', clearAll);
+    document.body.appendChild(b);
+    setInterval(function () {
+      var card = $('b47Card');
+      var cardVis = card && card.style.display !== 'none' && !document.documentElement.classList.contains('b48-perf');
+      b.classList.toggle('shift', !!cardVis);
+    }, 600);
+  }
+
+  /* ---------------- performance mode (state machine) ---------------- */
+  var perfEl = null, perfRecEl = null, perfGesEl = null, recTimer = null;
+  function sigGes() { var w = $('camWrap'); return !!(w && w.classList.contains('on')); }
+  function sigRec() { var b = $('btnRecord'); return !!(b && (b.textContent || '').indexOf('录屏中') >= 0); }
+  function fmtT(s) { var m = Math.floor(s / 60), ss = s % 60; return (m < 10 ? '0' : '') + m + ':' + (ss < 10 ? '0' : '') + ss; }
+  function perfTick() {
+    var g = sigGes(), r = sigRec();
+    var on = g || r;
+    if (r && !B48.perf.rec) B48.perf.recT0 = Date.now();
+    if (on !== B48.perf.on) {
+      B48.perf.on = on;
+      document.documentElement.classList.toggle('b48-perf', on);
+      if (on) toast48('表演模式：界面已让开，停录/停手势后自动恢复', 2400);
+    }
+    B48.perf.ges = g; B48.perf.rec = r;
+    if (perfRecEl) {
+      perfRecEl.classList.toggle('on', r);
+      if (r) perfRecEl.lastChild.textContent = ' 录制中 ' + fmtT(Math.floor((Date.now() - B48.perf.recT0) / 1000));
+    }
+    if (perfGesEl) {
+      perfGesEl.classList.toggle('on', g);
+      if (g) {
+        var pose = '—';
+        try { if (window.__b47 && __b47.state) pose = __b47.state().lastPose || '—'; } catch (e) {}
+        perfGesEl.textContent = '🖐 手势开着 · 当前：' + pose;
+      }
+    }
+    var rb = $('b48BtnRec');
+    if (rb) rb.classList.toggle('rec', r);
+  }
+  function buildPerf() {
+    perfEl = ce('div'); perfEl.id = 'b48Perf';
+    var inner = ce('div', 'b48-perf-in');
+    perfRecEl = ce('span'); perfRecEl.id = 'b48PerfRec';
+    perfRecEl.appendChild(ce('span', 'b48-dot', ''));
+    perfRecEl.appendChild(ce('span', null, ' 录制中 00:00'));
+    inner.appendChild(perfRecEl);
+    perfGesEl = ce('span'); perfGesEl.id = 'b48PerfGes'; perfGesEl.textContent = '🖐 手势开着';
+    inner.appendChild(perfGesEl);
+    var stop = ce('button', null, '⏹ 停止'); stop.type = 'button'; stop.id = 'b48PerfStop';
+    stop.addEventListener('click', function () {
+      if (sigRec()) clickEl($('btnRecord'));
+      if (sigGes()) clickEl($('btnGesture'));
+    });
+    inner.appendChild(stop);
+    perfEl.appendChild(inner);
+    document.body.appendChild(perfEl);
+    setInterval(perfTick, 300);
+  }
+
+  /* ---------------- init ---------------- */
+  function initB48() {
+    if (B48.built) return;
+    B48.built = true;
+    buildTop(); buildWalls(); buildClear(); buildPerf();
+    B48.state = function () {
+      return {
+        version: B48.version, sel: B48.sel, walls: W,
+        perf: { on: B48.perf.on, ges: B48.perf.ges, rec: B48.perf.rec },
+        lastHl: B48.lastHl ? (B48.lastHl.id || B48.lastHl.className || B48.lastHl.tagName) : null,
+        lastClear: B48.lastClear || null,
+        panelOpen: ($('panel') || { classList: { contains: function () { return false; } } }).classList.contains('open')
+      };
+    };
+    B48.clearAll = clearAll;
+    B48.select = function (id) { var it = itemById(id); if (it) selectItem(it); };
+    B48.items = ITEMS.map(function (i) { return i.id; });
+  }
+  var bootT = setInterval(function () {
+    if (ready()) { clearInterval(bootT); try { initB48(); } catch (e) { if (window.console) console.warn('b48 init failed', e); } }
+  }, 300);
+  setTimeout(function () { clearInterval(bootT); }, 60000);
+})();
+
+</script>
 </body>
 </html>
