@@ -52500,5 +52500,593 @@ html.b48-perf #b49Play{display:none !important}
 })();
 
 </script>
+
+<style id="b50Style">
+/* batch50-1163 · 融合工作台 */
+.b50-sec { margin: 14px 0 6px; padding: 12px; border: 1px solid rgba(240,200,110,.35); border-radius: 14px; background: rgba(24,20,8,.45); }
+.b50-sec-t { font-size: 15px; font-weight: 700; color: #f0c86e; margin-bottom: 10px; }
+.b50-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.b50-btn { appearance: none; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.07); color: #eef; border-radius: 10px; padding: 9px 14px; font-size: 14px; cursor: pointer; }
+.b50-btn.gold { background: linear-gradient(180deg, #a97f22, #7c5c14); border-color: rgba(240,200,110,.6); color: #fff8e6; font-weight: 700; }
+.b50-btn.small { padding: 6px 10px; font-size: 13px; }
+.b50-btn.b50-rec-on { background: linear-gradient(180deg, #b3312c, #7e1f1c); border-color: rgba(255,120,110,.7); color: #ffe9e6; }
+.b50-lab { font-size: 13px; color: #cdd6ff; white-space: nowrap; }
+.b50-val { font-size: 13px; color: #f0c86e; min-width: 38px; }
+.b50-deg { flex: 1; min-width: 110px; accent-color: #f0c86e; height: 26px; }
+.b50-deg.small { min-width: 80px; }
+.b50-note { font-size: 12px; line-height: 1.65; color: rgba(220,228,255,.75); margin-top: 8px; }
+
+.b50-bar { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8890; display: none; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 999px; background: rgba(10,12,26,.78); border: 1px solid rgba(240,200,110,.45); backdrop-filter: blur(8px); box-shadow: 0 6px 24px rgba(0,0,0,.45); max-width: 94vw; }
+.b50-bar-lab { font-size: 13px; font-weight: 700; color: #f0c86e; white-space: nowrap; }
+.b50-bar-deg { display: none; align-items: center; gap: 6px; }
+.b50-bar .b50-btn { padding: 7px 12px; font-size: 13px; white-space: nowrap; }
+
+.b50-hud { position: fixed; top: 112px; left: 50%; transform: translateX(-50%); z-index: 8890; display: none; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 999px; background: rgba(10,12,26,.55); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(6px); pointer-events: none; }
+.b50-hud-txt { font-size: 13px; color: #eaf; white-space: nowrap; }
+.b50-hud-bar { width: 110px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+.b50-hud-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #7ec8ff, #f0c86e); border-radius: 3px; transition: width .12s linear; }
+
+@media (max-width: 760px) {
+  .b50-bar { top: 52px; gap: 6px; padding: 6px 8px; }
+  .b50-bar .b50-btn { padding: 6px 9px; font-size: 12px; }
+  .b50-hud { top: 100px; }
+}
+
+</style>
+<script id="b50Script">
+/* ================= batch50-1163 · 阶段二 融合工作台 =================
+   在 b49 基线上以附加层实现决策版阶段二的三件事：
+
+   ① 录制打通：融合页（#b2pg-fuse）内新增「融合工作台」区，舞台上方
+      新增融合条（融合播放时出现）；两处都有「⏺ 录这段融合」钮，
+      真实 DOM click 桥接出片页录制钮 #btnRecord（toggleRecord 在主
+      脚本闭包内全局不可达，只能桥接——v2 第八节路 1）。钮面状态由
+      回读 #btnRecord 文案同步（红点＋秒数），点后给回执。节目单整单
+      录制是第二条现成通道，工作台区注记写明（v2 路 2）。
+
+   ② 三段式变形（A3 根治）：FU(b2)/MT(b31) 的 fuse 段逐点插值在各自
+      闭包内，附加层够不到核心插值——本层用「云级包络」逼近：fuse 窗
+      口内对融合点云整体做 scale 收拢（1→0.12 光团）＋material.opacity
+      亮度闸（防盘心曝白），引擎的交融插值在光团内走完，窗口末段再
+      展开成目标造型定格。差距：逐点路径本身仍是引擎原插值，三段式
+      体现在云级收/展包络，交融段被收进光团内不可见——视觉结果与
+      定案口径一致（收→变→展），但不是重写引擎采样。
+
+   ③ 双手双造型融合（决策版 3.5）：本层自建——
+      - 双手观察：仿 b47 模式包装 HandLandmarker.prototype.
+        detectForVideo（只观察、原结果原样返回），自算双手中心/
+        掌宽归一化距离；不依赖 b15 内部（其距离通道绑的是散开量，
+        不是融合度）。合成喂入走同一入口 __b50.feedHands。
+      - 双造型点云：按融合配置（gtFuseCfg 的 a/b）各采样 12000 点
+        （复刻 b2 的 setShape→读主点云路子），自有 THREE.Points 上台，
+        左半跟左手、右半跟右手；融合度＝两半向「平均造型」收拢的
+        程度，距离映射 0–100%，≥99.5% 保持 1 秒锁定，锁定后手势
+        不再改度、滑杆接管；双手张开保持可解锁，「拆开」退出。
+      - 与经典融合的仲裁：FU/MT 启动则双手台自动让位退出；进双手
+        台前先退 FU/MT。
+
+   红线：不改主脚本与任何既有附加层；保护接口只读/真实 click 桥接；
+   gt* 键只读不写（gtFuseCfg 只读）；本层状态键 b50* 非 gt、不进同步；
+   文案避「分享」二字。
+   ==================================================================== */
+(function () {
+  'use strict';
+  if (window.__b50) return;
+
+  var LS = window.localStorage;
+  function lsGet(k) { try { return LS.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { LS.setItem(k, v); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+  function gt() { return window.__gt || null; }
+  function toast(m) {
+    if (typeof window.__uiToast === 'function') { window.__uiToast(m); return; }
+    var t = $('toast'); if (t) { t.textContent = m; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 2600); }
+  }
+  function ce(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function ease(x) { return x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x); }
+  function ready() { return window.__gtReady === true && !!gt() && !!$('panel'); }
+
+  var B50 = {
+    version: 'batch50-1163',
+    stage3: { on: lsGet('b50Stage3') !== '0', pts: null, baseOp: null, baseScale: 1, g: 1, kF: -1, engine: '' },
+    rec: { on: false, since: 0, secs: 0 },
+    dual: {
+      on: false, busy: false, pts: null, hidden: null, prevShape: null,
+      A: null, B: null, avgPos: null, avgCol: null, N: 0,
+      degree: 0, locked: false, lockSince: 0, unlockSince: 0,
+      manualUntil: 0, exiting: false,
+      slots: [null, null], lastFeedAt: 0, handsOn: false
+    },
+    ui: {}
+  };
+  window.__b50 = B50;
+
+  function fuCfg() { try { return Object.assign({ a: 'rose', b: 'lotus', c: 'taiji', mix: 60, free: false }, JSON.parse(lsGet('gtFuseCfg') || '{}')); } catch (e) { return { a: 'rose', b: 'lotus', c: 'taiji', mix: 60, free: false }; } }
+
+  /* ================= ① 录制桥接 ================= */
+  function recBtnEl() { return $('btnRecord'); }
+  function recIsOn() {
+    var b = recBtnEl(); if (!b) return false;
+    var t = b.textContent || '';
+    return t.indexOf('录屏中') >= 0 || t.indexOf('停止录') >= 0 || b.classList.contains('rec-on');
+  }
+  function recClick() {
+    var b = recBtnEl();
+    if (!b) { toast('录制钮还没准备好，稍等一下'); return false; }
+    var was = recIsOn();
+    b.click();
+    setTimeout(function () {
+      var now = recIsOn();
+      if (now && !was) toast('已开始录制：录的就是现在融合的画面，停录后去出片页看成品');
+      else if (!now && was) toast('录制已停，成品在出片页');
+      else if (now && was) toast('正在录制中');
+    }, 350);
+    return true;
+  }
+  setInterval(function () {
+    var on = recIsOn();
+    if (on && !B50.rec.on) { B50.rec.on = true; B50.rec.since = Date.now(); }
+    if (!on) { B50.rec.on = false; B50.rec.secs = 0; }
+    else B50.rec.secs = Math.floor((Date.now() - B50.rec.since) / 1000);
+    syncRecUI();
+  }, 300);
+  function syncRecUI() {
+    var label = B50.rec.on ? ('⏺ 录制中 ' + B50.rec.secs + 's · 点停') : '⏺ 录这段融合';
+    [B50.ui.recBtn, B50.ui.barRecBtn].forEach(function (b) {
+      if (!b) return;
+      if (b.textContent !== label) b.textContent = label;
+      b.classList.toggle('b50-rec-on', B50.rec.on);
+    });
+  }
+
+  /* ================= 融合引擎状态 ================= */
+  function fuOn() { try { return !!(window.__b2 && __b2.fuState && __b2.fuState().on); } catch (e) { return false; } }
+  function fuFree() { try { return !!(__b2.fuState().free); } catch (e) { return false; } }
+  function mtState() { try { return window.__b31 && __b31.state ? __b31.state() : null; } catch (e) { return null; } }
+  function anyEngineOn() { var m = mtState(); return fuOn() || !!(m && m.on); }
+
+  /* ================= ② 三段式包络 ================= */
+  function findFusionPts() {
+    var g = gt(); if (!g || !g.scene) return null;
+    var found = null;
+    g.scene.traverse(function (o) {
+      if (found) return;
+      if (o.isPoints && o.visible && o.geometry && o !== B50.dual.pts) {
+        var a = o.geometry.getAttribute('position');
+        if (a && a.count === 24000) found = o;
+      }
+    });
+    return found;
+  }
+  function fuseProgress() {
+    /* returns {engine:'fu'|'mt', kF:0..1} or null when not in fuse window */
+    if (fuOn() && !fuFree()) {
+      var st = __b2.fuState();
+      var kF = (st.clock - 6.0) / 2.5; /* FORM 1.5 + TANG 4.5, FUSE 2.5 (b2 常量) */
+      if (kF > -0.05 && kF < 1.3) return { engine: 'fu', kF: clamp(kF, 0, 1) };
+      return null;
+    }
+    var m = mtState();
+    if (m && m.on && m.kind === 'fuse' && m.plan) {
+      var kF2 = (m.clock - m.plan.form - m.plan.tang) / Math.max(0.01, m.plan.fuse);
+      if (kF2 > -0.05 && kF2 < 1.3) return { engine: 'mt', kF: clamp(kF2, 0, 1) };
+    }
+    return null;
+  }
+  function gProfile(kF) {
+    if (kF <= 0) return 1;
+    if (kF < 0.25) return 1 - 0.88 * ease(kF / 0.25);
+    if (kF <= 0.7) return 0.12;
+    if (kF < 1) return 0.12 + 0.88 * ease((kF - 0.7) / 0.3);
+    return 1;
+  }
+  function stage3Restore() {
+    var p = B50.stage3.pts;
+    if (p) {
+      try { p.scale.setScalar(B50.stage3.baseScale || 1); if (p.material && B50.stage3.baseOp != null) p.material.opacity = B50.stage3.baseOp; } catch (e) {}
+    }
+    B50.stage3.pts = null; B50.stage3.g = 1; B50.stage3.kF = -1; B50.stage3.engine = '';
+  }
+  function stage3Tick() {
+    var S = B50.stage3;
+    if (!S.on) { if (S.pts) stage3Restore(); return; }
+    var pr = fuseProgress();
+    if (!pr) { if (S.pts) stage3Restore(); return; }
+    if (!S.pts || !S.pts.parent) {
+      var p = findFusionPts();
+      if (!p) return;
+      S.pts = p; S.baseOp = (p.material && typeof p.material.opacity === 'number') ? p.material.opacity : 0.95;
+      S.baseScale = p.scale ? p.scale.x : 1;
+    }
+    var g = gProfile(pr.kF);
+    S.g = g; S.kF = pr.kF; S.engine = pr.engine;
+    try {
+      S.pts.scale.setScalar((S.baseScale || 1) * g);
+      if (S.pts.material) S.pts.material.opacity = (S.baseOp != null ? S.baseOp : 0.95) * (0.30 + 0.70 * g);
+    } catch (e) {}
+  }
+
+  /* ================= ③ 双手观察（自有通道） ================= */
+  function d2(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+  function handFeat(lm) {
+    if (!lm || lm.length < 21) return null;
+    var palm = d2(lm[0], lm[9]);
+    if (!(palm > 1e-4)) return null;
+    return { cx: lm[9].x, cy: lm[9].y, palm: palm };
+  }
+  function feedHands(hands) {
+    var D = B50.dual;
+    var now = performance.now();
+    var feats = [];
+    if (hands && hands.length) {
+      for (var i = 0; i < hands.length; i++) { var f = handFeat(hands[i]); if (f) feats.push(f); }
+    }
+    if (feats.length < 2) {
+      D.slots = [null, null]; D.handsOn = false;
+      return { two: false, distN: 0 };
+    }
+    /* stage coords per hand (mirrored x, like looking in a mirror) */
+    var pts = feats.map(function (f) {
+      return { sx: clamp((0.5 - f.cx) * 9, -4.6, 4.6), sy: clamp((0.5 - f.cy) * 6.2, -3.2, 3.2), palm: f.palm, cx: f.cx, cy: f.cy };
+    });
+    /* identity: nearest-neighbour to previous slots, else sort by stage x */
+    var prev = D.slots;
+    if (prev[0] && prev[1]) {
+      var dKeep = Math.abs(pts[0].sx - prev[0].sx) + Math.abs(pts[1].sx - prev[1].sx);
+      var dSwap = Math.abs(pts[1].sx - prev[0].sx) + Math.abs(pts[0].sx - prev[1].sx);
+      D.slots = dKeep <= dSwap ? [pts[0], pts[1]] : [pts[1], pts[0]];
+    } else {
+      pts.sort(function (a, b) { return a.sx - b.sx; });
+      D.slots = [pts[0], pts[1]]; /* slots[0] = stage-left = 造型 A */
+    }
+    var L = D.slots[0], R = D.slots[1];
+    var dist = Math.sqrt(Math.pow(R.cx - L.cx, 2) + Math.pow(R.cy - L.cy, 2));
+    var distN = dist / Math.max((L.palm + R.palm) / 2, 1e-4);
+    D.handsOn = true; D.lastFeedAt = now; D.distN = distN;
+    driveDegree(distN, now);
+    return { two: true, distN: +distN.toFixed(3) };
+  }
+  function driveDegree(distN, now) {
+    var D = B50.dual;
+    if (!D.on || D.exiting) return;
+    if (D.locked) {
+      if (distN >= 3.7) {
+        if (!D.unlockSince) D.unlockSince = now;
+        if (now - D.unlockSince > 800) { D.locked = false; D.unlockSince = 0; toast('已解锁，双手继续控制融合度'); }
+      } else D.unlockSince = 0;
+      return;
+    }
+    if (now < D.manualUntil) return; /* 滑杆刚接管，手势让行一阵 */
+    var target = clamp((3.9 - distN) / (3.9 - 1.35), 0, 1);
+    D.degree += (target - D.degree) * 0.22;
+    if (D.degree > 0.995) {
+      if (!D.lockSince) D.lockSince = now;
+      if (now - D.lockSince > 1000) {
+        D.degree = 1; D.locked = true; D.lockSince = 0;
+        toast('已锁定融合：双手可以放下了，融合度用滑杆细调');
+        syncDualUI();
+      }
+    } else D.lockSince = 0;
+  }
+  /* landmarker observation: same chaining pattern as b47, own flag */
+  var patchTries = 0;
+  async function tryPatchHands() {
+    if (B50._detectWrapped || patchTries > 12) return;
+    patchTries++;
+    try {
+      var mod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+      var HL = mod && mod.HandLandmarker;
+      var proto = HL && HL.prototype;
+      if (!proto || typeof proto.detectForVideo !== 'function' || proto.__b50DetectWrapped) { if (proto && proto.__b50DetectWrapped) B50._detectWrapped = true; return; }
+      var orig = proto.detectForVideo;
+      proto.detectForVideo = function (video, ts) {
+        var res = orig.call(this, video, ts);
+        try { if (res && res.landmarks) feedHands(res.landmarks); } catch (e) {}
+        return res;
+      };
+      proto.__b50DetectWrapped = true;
+      B50._detectWrapped = true;
+    } catch (e) { /* offline: retried by init interval */ }
+  }
+
+  /* ================= ③ 双造型采样与点云 ================= */
+  var FALLBACK_COL = { tree: [0.35, 0.9, 0.5], rose: [1, 0.3, 0.38], heart: [1, 0.32, 0.45], cake: [1, 0.8, 0.5], galaxy: [0.62, 0.72, 1], butterfly: [0.8, 0.52, 1], atom: [1, 0.8, 0.3], sakura: [1, 0.62, 0.76], peony: [1, 0.92, 0.95], taiji: [0.92, 0.9, 0.85], lotus: [1, 0.62, 0.8], photo: [0.9, 0.9, 0.95] };
+  var _shapePts = null;
+  function findShapePts() {
+    if (_shapePts && _shapePts.geometry && _shapePts.parent) return _shapePts;
+    var sc = gt() && gt().scene; if (!sc) return null;
+    _shapePts = null;
+    sc.traverse(function (o) { if (!_shapePts && o.isPoints && o.geometry) { var a = o.geometry.getAttribute('position'); if (a && a.count === 48000) _shapePts = o; } });
+    return _shapePts;
+  }
+  function readPts(obj, n, shapeId) {
+    var posA = obj.geometry.getAttribute('position'); if (!posA) return null;
+    var colA = obj.geometry.getAttribute('aCol0') || obj.geometry.getAttribute('color');
+    var vis = [];
+    for (var i = 0; i < posA.count; i++) { var x = posA.getX(i), y = posA.getY(i); if (Math.abs(x) <= 50 && Math.abs(y) <= 50) vis.push(i); }
+    if (!vis.length) return null;
+    var pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    var fb = FALLBACK_COL[shapeId] || [0.8, 0.85, 1];
+    for (var k = 0; k < n; k++) {
+      var ix = vis[Math.floor(k * vis.length / n) % vis.length];
+      pos[k * 3] = posA.getX(ix); pos[k * 3 + 1] = posA.getY(ix); pos[k * 3 + 2] = posA.getZ(ix);
+      if (colA) { col[k * 3] = colA.getX(ix); col[k * 3 + 1] = colA.getY(ix); col[k * 3 + 2] = colA.getZ(ix); }
+      else { col[k * 3] = fb[0]; col[k * 3 + 1] = fb[1]; col[k * 3 + 2] = fb[2]; }
+    }
+    return { pos: pos, col: col };
+  }
+  function sampleShape50(id, n) {
+    return new Promise(function (res) {
+      var g = gt(); if (!g) { res(null); return; }
+      try { g.setShape(id); } catch (e) { res(null); return; }
+      setTimeout(function () {
+        var obj = findShapePts();
+        res(obj ? readPts(obj, n, id) : null);
+      }, 700);
+    });
+  }
+  var _softTex = null;
+  function softTex() {
+    if (_softTex) return _softTex;
+    var cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    var c2 = cv.getContext('2d'); var gr = c2.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.4, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    c2.fillStyle = gr; c2.fillRect(0, 0, 64, 64);
+    _softTex = new window.THREE.CanvasTexture(cv);
+    return _softTex;
+  }
+  var DUAL_N = 12000;
+  function dualStart() {
+    var D = B50.dual;
+    if (D.on || D.busy) return;
+    var g = gt(); if (!g || !window.THREE) { toast('还没准备好'); return; }
+    /* 仲裁：经典/节奏融合在场时先退 */
+    if (fuOn()) { try { __b2.fuExit(true); } catch (e) {} }
+    var m = mtState(); if (m && m.on) { try { __b31.exit(); } catch (e) {} }
+    var cfg = fuCfg();
+    D.busy = true;
+    toast('双手融合：正在取两个图案的点…');
+    D.prevShape = g.getShape();
+    /* 采样要逐个 setShape 切换主造型，会顺带翻动个别子点云的可见性；
+       进场前把全场点云可见性拍快照，退场逐项还原（表演模式原样恢复原则） */
+    D.visSnap = new Map();
+    g.scene.traverse(function (o) { if (o.isPoints) D.visSnap.set(o, o.visible); });
+    sampleShape50(cfg.a, DUAL_N).then(function (A) {
+      return sampleShape50(cfg.b, DUAL_N).then(function (B) { return [A, B]; });
+    }).then(function (rs) {
+      D.busy = false;
+      var A = rs[0], B = rs[1];
+      if (D.prevShape && D.prevShape !== 'photo') { try { g.setShape(D.prevShape); } catch (e) {} }
+      if (!A || !B) { restoreVisSnap(); toast('取点失败，换两个图案试试'); return; }
+      D.A = A; D.B = B; D.N = DUAL_N;
+      D.avgPos = new Float32Array(DUAL_N * 3); D.avgCol = new Float32Array(DUAL_N * 3);
+      for (var i = 0; i < DUAL_N * 3; i++) { D.avgPos[i] = (A.pos[i] + B.pos[i]) / 2; D.avgCol[i] = (A.col[i] + B.col[i]) / 2; }
+      var geo = new window.THREE.BufferGeometry();
+      geo.setAttribute('position', new window.THREE.BufferAttribute(new Float32Array(DUAL_N * 2 * 3), 3));
+      geo.setAttribute('color', new window.THREE.BufferAttribute(new Float32Array(DUAL_N * 2 * 3), 3));
+      var mat = new window.THREE.PointsMaterial({ size: 0.06, vertexColors: true, map: softTex(), transparent: true, opacity: 0.95, blending: window.THREE.AdditiveBlending, depthWrite: false });
+      D.pts = new window.THREE.Points(geo, mat);
+      g.scene.add(D.pts);
+      var sp = findShapePts();
+      D.hidden = null;
+      if (sp && sp.visible) { sp.visible = false; D.hidden = sp; }
+      D.on = true; D.degree = 0; D.locked = false; D.exiting = false; D.offL = { x: -1.7, y: 0 }; D.offR = { x: 1.7, y: 0 };
+      syncDualUI();
+      toast('双手融合开始：两只手各带一个图案，慢慢合拢就能融到一起；也可以拖融合度滑杆');
+      if (B50.ui.hud) B50.ui.hud.style.display = 'flex';
+    });
+  }
+  function restoreVisSnap() {
+    var D = B50.dual;
+    if (!D.visSnap) return;
+    D.visSnap.forEach(function (v, o) { if (o !== D.pts) { try { o.visible = v; } catch (e) {} } });
+    D.visSnap = null;
+  }
+  function dualExit(restoreMsg) {
+    var D = B50.dual;
+    if (!D.on) return;
+    D.on = false; D.exiting = false;
+    if (D.pts) { if (D.pts.parent) D.pts.parent.remove(D.pts); D.pts.geometry.dispose(); D.pts.material.dispose(); D.pts = null; }
+    if (D.hidden) { D.hidden.visible = true; D.hidden = null; }
+    restoreVisSnap();
+    if (B50.ui.hud) B50.ui.hud.style.display = 'none';
+    syncDualUI();
+    if (restoreMsg) toast('已拆开，回到原来的图案');
+  }
+  function dualTick(dt) {
+    var D = B50.dual;
+    if (!D.on || !D.pts) return;
+    if (D.exiting) {
+      D.degree = Math.max(0, D.degree - dt * 1.4);
+      if (D.degree <= 0) { dualExit(true); return; }
+    }
+    /* hand offsets: ease toward slot positions; no hands -> rest positions */
+    var tgtL = { x: -1.7, y: 0 }, tgtR = { x: 1.7, y: 0 };
+    if (D.handsOn && D.slots[0] && D.slots[1]) { tgtL = { x: D.slots[0].sx, y: D.slots[0].sy }; tgtR = { x: D.slots[1].sx, y: D.slots[1].sy }; }
+    D.offL.x += (tgtL.x - D.offL.x) * 0.12; D.offL.y += (tgtL.y - D.offL.y) * 0.12;
+    D.offR.x += (tgtR.x - D.offR.x) * 0.12; D.offR.y += (tgtR.y - D.offR.y) * 0.12;
+    var posA = D.pts.geometry.getAttribute('position'), colA = D.pts.geometry.getAttribute('color');
+    var P = posA.array, CL = colA.array, N = D.N, d = ease(D.degree), keep = 1 - d * 0.88;
+    for (var i = 0; i < N; i++) {
+      var ix = i * 3;
+      var ax = D.A.pos[ix], ay = D.A.pos[ix + 1], az = D.A.pos[ix + 2];
+      var bx = D.B.pos[ix], by = D.B.pos[ix + 1], bz = D.B.pos[ix + 2];
+      var gx = D.avgPos[ix], gy = D.avgPos[ix + 1], gz = D.avgPos[ix + 2];
+      P[ix] = (ax + D.offL.x * keep) + (gx - ax) * d;
+      P[ix + 1] = (ay + D.offL.y * keep) + (gy - ay) * d;
+      P[ix + 2] = az + (gz - az) * d;
+      var jx = (N + i) * 3;
+      P[jx] = (bx + D.offR.x * keep) + (gx - bx) * d;
+      P[jx + 1] = (by + D.offR.y * keep) + (gy - by) * d;
+      P[jx + 2] = bz + (gz - bz) * d;
+      var dc = d * 0.85;
+      CL[ix] = D.A.col[ix] + (D.avgCol[ix] - D.A.col[ix]) * dc;
+      CL[ix + 1] = D.A.col[ix + 1] + (D.avgCol[ix + 1] - D.A.col[ix + 1]) * dc;
+      CL[ix + 2] = D.A.col[ix + 2] + (D.avgCol[ix + 2] - D.A.col[ix + 2]) * dc;
+      CL[jx] = D.B.col[ix] + (D.avgCol[ix] - D.B.col[ix]) * dc;
+      CL[jx + 1] = D.B.col[ix + 1] + (D.avgCol[ix + 1] - D.B.col[ix + 1]) * dc;
+      CL[jx + 2] = D.B.col[ix + 2] + (D.avgCol[ix + 2] - D.B.col[ix + 2]) * dc;
+    }
+    posA.needsUpdate = true; colA.needsUpdate = true;
+    /* HUD + sliders follow */
+    var pct = Math.round(D.degree * 100);
+    if (B50.ui.hudTxt) B50.ui.hudTxt.textContent = '融合度 ' + pct + '%' + (D.locked ? ' · 已锁定' : '');
+    if (B50.ui.hudFill) B50.ui.hudFill.style.width = pct + '%';
+    [B50.ui.deg, B50.ui.barDeg].forEach(function (s) {
+      if (s && document.activeElement !== s) s.value = String(pct);
+    });
+    if (B50.ui.degVal) B50.ui.degVal.textContent = pct + '%';
+  }
+  function setDegree(v, fromSlider) {
+    var D = B50.dual;
+    D.degree = clamp(v, 0, 1);
+    if (fromSlider) { D.manualUntil = performance.now() + 4000; if (D.degree < 0.995) { D.locked = false; D.lockSince = 0; } }
+    syncDualUI();
+  }
+  function syncDualUI() {
+    var D = B50.dual;
+    if (B50.ui.dualBtn) B50.ui.dualBtn.textContent = D.on ? '🤲 双手融合中（点拆开）' : '🤲 双手玩';
+    if (B50.ui.barExit) B50.ui.barExit.textContent = D.on ? '拆开' : '退出融合';
+    if (B50.ui.barDegWrap) B50.ui.barDegWrap.style.display = D.on ? 'flex' : 'none';
+    if (B50.ui.barLabel) B50.ui.barLabel.textContent = D.on ? '双手融合' : '融合中';
+  }
+
+  /* ================= UI：工作台区 + 融合条 + HUD ================= */
+  function buildSection() {
+    var pg = $('b2pg-fuse');
+    if (!pg || $('b50Sec')) return false;
+    var sec = ce('div', 'b50-sec'); sec.id = 'b50Sec';
+    sec.appendChild(ce('div', 'b50-sec-t', '🎛 融合工作台（1163 阶段二）'));
+    var row1 = ce('div', 'b50-row');
+    var rec = ce('button', 'b50-btn gold', '⏺ 录这段融合'); rec.type = 'button'; rec.id = 'b50RecBtn';
+    rec.addEventListener('click', function () { recClick(); });
+    var dual = ce('button', 'b50-btn', '🤲 双手玩'); dual.type = 'button'; dual.id = 'b50DualBtn';
+    dual.addEventListener('click', function () {
+      if (B50.dual.on) { B50.dual.exiting = true; return; }
+      var f = $('fab'); var p = $('panel');
+      if (p && p.classList.contains('open') && f) f.click();
+      dualStart();
+    });
+    row1.appendChild(rec); row1.appendChild(dual);
+    sec.appendChild(row1);
+    var row2 = ce('div', 'b50-row');
+    row2.appendChild(ce('span', 'b50-lab', '融合度'));
+    var deg = document.createElement('input'); deg.type = 'range'; deg.min = '0'; deg.max = '100'; deg.value = '0'; deg.className = 'b50-deg'; deg.id = 'b50Deg';
+    deg.addEventListener('input', function () { setDegree(deg.value / 100, true); });
+    var degVal = ce('span', 'b50-val', '0%'); degVal.id = 'b50DegVal';
+    row2.appendChild(deg); row2.appendChild(degVal);
+    sec.appendChild(row2);
+    var row3 = ce('div', 'b50-row');
+    var s3 = ce('button', 'b50-btn small', ''); s3.type = 'button'; s3.id = 'b50Stage3Btn';
+    function syncS3() { s3.textContent = '三段式变形：' + (B50.stage3.on ? '开' : '关'); }
+    s3.addEventListener('click', function () {
+      B50.stage3.on = !B50.stage3.on;
+      lsSet('b50Stage3', B50.stage3.on ? '1' : '0');
+      if (!B50.stage3.on) stage3Restore();
+      syncS3();
+      toast(B50.stage3.on ? '三段式变形已开：融合先收成光团、团里交融、再展开定格' : '三段式变形已关：融合走原来的直飞');
+    });
+    syncS3();
+    row3.appendChild(s3);
+    var pl = ce('button', 'b50-btn small', '去节目单 ▸'); pl.type = 'button';
+    pl.addEventListener('click', function () { if (window.__b48 && __b48.select) __b48.select('plist'); });
+    row3.appendChild(pl);
+    sec.appendChild(row3);
+    sec.appendChild(ce('div', 'b50-note', '录法有两条：① 融合正在演时点「录这段融合」（录的就是融合画面）；② 节目单里排了融合步的，播放整单时用顶栏录制整单录下来。双手玩：开手势后两手各带一个图案，合拢即融合，合满停一秒锁定，之后滑杆接管。'));
+    pg.appendChild(sec);
+    B50.ui.recBtn = rec; B50.ui.dualBtn = dual; B50.ui.deg = deg; B50.ui.degVal = degVal;
+    syncDualUI();
+    return true;
+  }
+  function buildBar() {
+    if ($('b50Bar')) return;
+    var bar = ce('div', 'b50-bar'); bar.id = 'b50Bar'; bar.style.display = 'none';
+    var lab = ce('span', 'b50-bar-lab', '融合中'); lab.id = 'b50BarLabel';
+    var rec = ce('button', 'b50-btn gold', '⏺ 录这段融合'); rec.type = 'button'; rec.id = 'b50BarRec';
+    rec.addEventListener('click', function () { recClick(); });
+    var degWrap = ce('div', 'b50-bar-deg'); degWrap.id = 'b50BarDegWrap'; degWrap.style.display = 'none';
+    degWrap.appendChild(ce('span', 'b50-lab', '融合度'));
+    var deg = document.createElement('input'); deg.type = 'range'; deg.min = '0'; deg.max = '100'; deg.value = '0'; deg.className = 'b50-deg small'; deg.id = 'b50BarDeg';
+    deg.addEventListener('input', function () { setDegree(deg.value / 100, true); });
+    degWrap.appendChild(deg);
+    var exit = ce('button', 'b50-btn', '退出融合'); exit.type = 'button'; exit.id = 'b50BarExit';
+    exit.addEventListener('click', function () {
+      if (B50.dual.on) { B50.dual.exiting = true; return; }
+      if (fuOn()) { try { __b2.fuExit(); } catch (e) {} return; }
+      var m = mtState(); if (m && m.on) { try { __b31.exit(); } catch (e) {} }
+    });
+    bar.appendChild(lab); bar.appendChild(rec); bar.appendChild(degWrap); bar.appendChild(exit);
+    document.body.appendChild(bar);
+    var hud = ce('div', 'b50-hud'); hud.id = 'b50Hud'; hud.style.display = 'none';
+    var hudTxt = ce('span', 'b50-hud-txt', '融合度 0%'); hudTxt.id = 'b50HudTxt';
+    var hudBar = ce('div', 'b50-hud-bar'); var hudFill = ce('div', 'b50-hud-fill'); hudFill.id = 'b50HudFill';
+    hudBar.appendChild(hudFill); hud.appendChild(hudTxt); hud.appendChild(hudBar);
+    document.body.appendChild(hud);
+    B50.ui.bar = bar; B50.ui.barRecBtn = rec; B50.ui.barDeg = deg; B50.ui.barDegWrap = degWrap;
+    B50.ui.barExit = exit; B50.ui.barLabel = lab; B50.ui.hud = hud; B50.ui.hudTxt = hudTxt; B50.ui.hudFill = hudFill;
+  }
+  setInterval(function () {
+    var show = B50.dual.on || anyEngineOn();
+    if (B50.ui.bar) B50.ui.bar.style.display = show ? 'flex' : 'none';
+    /* 仲裁：经典/节奏融合启动时双手台让位 */
+    if (B50.dual.on && anyEngineOn()) { dualExit(false); toast('融合引擎接管，双手台先让开'); if (B50.ui.hud) B50.ui.hud.style.display = 'none'; }
+  }, 400);
+
+  /* ================= main loop ================= */
+  var lastTs = 0;
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    var dt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016); lastTs = ts;
+    try { stage3Tick(); } catch (e) {}
+    try { dualTick(dt); } catch (e) {}
+  }
+
+  /* ================= API ================= */
+  B50.state = function () {
+    return {
+      version: B50.version,
+      stage3: { on: B50.stage3.on, bound: !!B50.stage3.pts, g: +B50.stage3.g.toFixed(3), kF: B50.stage3.kF, engine: B50.stage3.engine },
+      rec: { on: B50.rec.on, secs: B50.rec.secs },
+      dual: {
+        on: B50.dual.on, busy: B50.dual.busy, degree: +B50.dual.degree.toFixed(3),
+        locked: B50.dual.locked, handsOn: B50.dual.handsOn, distN: B50.dual.distN ? +B50.dual.distN.toFixed(3) : 0,
+        offL: B50.dual.offL ? { x: +B50.dual.offL.x.toFixed(2), y: +B50.dual.offL.y.toFixed(2) } : null,
+        offR: B50.dual.offR ? { x: +B50.dual.offR.x.toFixed(2), y: +B50.dual.offR.y.toFixed(2) } : null
+      },
+      detectWrapped: !!B50._detectWrapped,
+      secBuilt: !!$('b50Sec')
+    };
+  };
+  B50.feedHands = feedHands;
+  B50.dualStart = dualStart;
+  B50.dualExit = function () { dualExit(true); };
+  B50.setDegree = function (v) { setDegree(v, true); };
+  B50.recClick = recClick;
+  B50.cloudRadius = function () {
+    var p = B50.stage3.pts || B50.dual.pts;
+    if (!p) return null;
+    var a = p.geometry.getAttribute('position'), sum = 0, n = a.count;
+    for (var i = 0; i < n; i += 7) { var x = a.getX(i), y = a.getY(i), z = a.getZ(i); sum += x * x + y * y + z * z; }
+    var rms = Math.sqrt(sum / Math.ceil(n / 7));
+    return { rms: +rms.toFixed(3), scale: +(p.scale ? p.scale.x : 1).toFixed(3), worldRms: +(rms * (p.scale ? p.scale.x : 1)).toFixed(3), opacity: p.material ? +p.material.opacity.toFixed(3) : null };
+  };
+
+  /* ================= init ================= */
+  var tries = 0;
+  var iv = setInterval(function () {
+    tries++;
+    if (ready()) {
+      buildBar();
+      buildSection();
+      tryPatchHands();
+    }
+    if (tries > 240) clearInterval(iv);
+  }, 500);
+  setTimeout(function () { if (ready()) { buildBar(); buildSection(); } }, 2500);
+  requestAnimationFrame(loop);
+})();
+
+</script>
 </body>
 </html>
