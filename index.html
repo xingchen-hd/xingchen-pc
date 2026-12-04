@@ -54322,5 +54322,407 @@ html.b48-perf #b49Play{display:none !important}
 })();
 
 </script>
+
+<style id="b54Style">
+/* batch54 · 设置六分真分页 */
+#b54Set{position:fixed;inset:0;z-index:2147482600;display:none;background:rgba(6,8,18,.55);backdrop-filter:blur(3px)}
+#b54Set.open{display:flex;align-items:center;justify-content:center}
+.b54-card{width:min(680px,94vw);max-height:86vh;display:flex;flex-direction:column;background:rgba(16,20,38,.97);border:1px solid rgba(150,160,255,.35);border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.55);color:#e8ebff;overflow:hidden}
+.b54-h{display:flex;align-items:center;justify-content:space-between;padding:13px 16px 9px}
+.b54-t{font-size:17px;font-weight:700;letter-spacing:.02em}
+.b54-x{appearance:none;border:1px solid rgba(150,160,255,.35);background:rgba(255,255,255,.06);color:#e8ebff;width:30px;height:30px;border-radius:9px;font-size:14px;cursor:pointer}
+.b54-tabs{display:flex;gap:6px;padding:2px 12px 10px;overflow-x:auto;scrollbar-width:none}
+.b54-tabs::-webkit-scrollbar{display:none}
+.b54-tab{appearance:none;flex:0 0 auto;border:1px solid rgba(150,160,255,.28);background:rgba(255,255,255,.05);color:#c6ccf5;border-radius:999px;padding:7px 13px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.b54-tab.on{background:linear-gradient(90deg,rgba(240,107,216,.35),rgba(150,110,255,.35));color:#fff;border-color:rgba(255,180,240,.55)}
+.b54-body{overflow-y:auto;padding:2px 12px 14px;display:flex;flex-direction:column;gap:8px}
+.b54-row{appearance:none;text-align:left;display:flex;align-items:center;gap:10px;width:100%;border:1px solid rgba(150,160,255,.22);background:rgba(255,255,255,.045);border-radius:12px;padding:11px 12px;cursor:pointer;color:#e8ebff}
+.b54-row:active{background:rgba(255,255,255,.1)}
+.b54-rn{flex:0 0 auto;font-size:14.5px;font-weight:600;max-width:38%}
+.b54-rd{flex:1 1 auto;font-size:12.5px;line-height:1.45;color:#a9b1dd}
+.b54-go{flex:0 0 auto;font-size:12.5px;color:#ffb1ec;white-space:nowrap}
+.b54-sync{border:1px solid rgba(150,160,255,.22);background:rgba(255,255,255,.045);border-radius:12px;padding:11px 12px}
+.b54-sync .b54-rn{display:block;font-size:14.5px;font-weight:600}
+.b54-sync .b54-rd{display:block;font-size:12.5px;color:#a9b1dd;margin-top:2px}
+.b54-sync-t{font-size:12.5px;line-height:1.5;color:#cfd6ff;margin-top:8px;word-break:break-all}
+.b54-sync-b{appearance:none;margin-top:9px;border:1px solid rgba(255,180,240,.5);background:linear-gradient(90deg,rgba(240,107,216,.3),rgba(150,110,255,.3));color:#fff;border-radius:9px;padding:7px 14px;font-size:13px;cursor:pointer}
+.b54-hl{outline:3px solid #ffd76a!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,215,106,.25),0 0 22px rgba(255,215,106,.45)!important;border-radius:8px;transition:box-shadow .2s}
+@media (max-width:760px){
+  #b54Set.open{align-items:stretch;justify-content:stretch}
+  .b54-card{width:100%;max-height:none;height:100%;border-radius:0;border:none}
+  .b54-rn{max-width:44%}
+}
+
+</style>
+<script id="b54Script">
+/* ================= batch54 · 设置六分真分页 =================
+   Add-on layer only: main script and batches 1-53 untouched; stripping
+   this layer returns the b53 build byte-identical.
+
+   What this layer builds（决策版 2.10 设置登记 20 项逐项归位）:
+   - 顶栏/手机端的「设置」入口（真实 #b21BandSet）改指本层设置中心：
+     文档捕获阶段拦下对 #b21BandSet 的点击（本层自己导航时用
+     navBypass 放行），打开六分真分页：系统 / 接口与密钥 / 语音 /
+     手势 / 显示与性能 / 数据与存档。
+   - 每页的行都是「带路行」：点行 → 关设置 → 用真实 click 落到现有
+     控件所在的页（pgHome 磁贴 / b21 模式钮，同 b48 路由口径）→
+     展开压住它的折叠层 → 滚动到位 → 高亮。不复制任何控件、
+     不新建任何参数：同一参数全软件还是只有一份。
+   - 唯一的页内直办件是系统页的同步状态行：读 __b46Sync.status()
+     （b46 自己的公开面）、「立即同步」点的是 __b46Sync.syncNow()。
+   - 钥匙框只做位置整理：本层不读、不回显任何钥匙值。
+   - gtAiCfg 只在注释里提及，代码不读不写其结构。
+   - 状态键 b54Tab（非 gt、不进同步）只记上次停在哪个分页面。
+   - window.__b54 = { open, close, goto, state }，给阶段七注册表留口。
+   保护接口一概不碰; 语音链路不碰; 文案避开「分享」二字。 */
+(function () {
+  'use strict';
+  if (window.__b54) return;
+  function $(id) { return document.getElementById(id); }
+  function ce(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function toast54(msg, ms) {
+    try {
+      if (typeof window.showToast === 'function') { window.showToast(msg, ms || 3000); return; }
+      var t = $('toast');
+      if (t) { t.textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, ms || 3000); }
+    } catch (e) {}
+  }
+  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  function after(ms, fn) { setTimeout(fn, ms); }
+  function clickEl(el) { if (!el) return false; el.click(); return true; }
+  function trulyVisible(el) {
+    if (!el) return false;
+    var n = el;
+    while (n && n !== document.body) { if (getComputedStyle(n).display === 'none') return false; n = n.parentElement; }
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+  var lastHl = null;
+  function highlight(el) {
+    if (lastHl) lastHl.classList.remove('b54-hl');
+    lastHl = el || null;
+    if (!el) return;
+    try { el.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+    el.classList.add('b54-hl');
+    setTimeout(function () { el.classList.remove('b54-hl'); if (lastHl === el) lastHl = null; }, 2800);
+  }
+
+  /* ---------------- routing (same calibre as b48: real clicks only) ---------------- */
+  var navBypass = false;
+  function ensurePanel(next) {
+    var p = $('panel');
+    if (p && p.classList.contains('open')) { next(); return; }
+    navBypass = true;
+    clickEl($('b21BandSet'));
+    setTimeout(function () { navBypass = false; }, 50);
+    var n = 0, iv = setInterval(function () {
+      n++;
+      if (($('panel') && $('panel').classList.contains('open')) || n > 12) { clearInterval(iv); next(); }
+    }, 150);
+  }
+  function tileByText(txt, avoid) {
+    var tiles = document.querySelectorAll('#pgHome .pg-tile');
+    for (var i = 0; i < tiles.length; i++) {
+      var t = tiles[i].textContent || '';
+      if (t.indexOf(txt) >= 0 && (!avoid || t.indexOf(avoid) < 0)) return tiles[i];
+    }
+    return null;
+  }
+  function visiblePageAny() {
+    var pgs = document.querySelectorAll('#panel .pg, #panel .b2pg, #panel .b3pg, #panel .b5pg, #panel .b6pg, #panel .b9pg');
+    for (var i = 0; i < pgs.length; i++) if (trulyVisible(pgs[i])) return pgs[i];
+    return null;
+  }
+  function tileRoute(tileTxt, expectPageId, targetFn) {
+    ensurePanel(function () {
+      var tries = 0;
+      (function attempt() {
+        tries++;
+        clickEl(tileByText(tileTxt));
+        var n = 0, iv = setInterval(function () {
+          n++;
+          var pg = $(expectPageId);
+          if ((pg && trulyVisible(pg)) || n > 24) {
+            clearInterval(iv);
+            if (pg && trulyVisible(pg)) targetFn();
+            else if (tries < 2) attempt();
+            else targetFn();
+          }
+        }, 220);
+      })();
+    });
+  }
+  function modeBtn(m) { return document.querySelector('.b21-mode[data-mode="' + m + '"]'); }
+  function modeRoute(mode, pageId, targetFn) {
+    ensurePanel(function () {
+      clickEl(modeBtn(mode));
+      after(650, function () {
+        var pg = $(pageId);
+        var ok = pg && trulyVisible(pg) && $('panel').classList.contains('open');
+        if (!ok) { clickEl(modeBtn(mode)); after(650, targetFn); }
+        else targetFn();
+      });
+    });
+  }
+  /* expand folded ancestors (b18 folds / group heads), b48 orbit pattern */
+  function expandTo(el, done) {
+    var guard = 0;
+    (function step() {
+      if (!el || trulyVisible(el) || guard >= 4) { done && done(); return; }
+      guard++;
+      var n = el.parentElement, head = null;
+      while (n && n !== document.body) {
+        if (getComputedStyle(n).display === 'none' || n.classList.contains('closed')) {
+          var pv = n.previousElementSibling;
+          if (pv && (pv.classList.contains('b18-fhead') || pv.classList.contains('p-ghead') || pv.tagName === 'BUTTON')) head = pv;
+          break;
+        }
+        n = n.parentElement;
+      }
+      if (!head) { done && done(); return; }
+      head.click();
+      after(350, step);
+    })();
+  }
+  function land(el, failMsg) {
+    if (!el) { toast54(failMsg || '这个入口一时没找到，从面板里翻一下', 3200); return; }
+    expandTo(el, function () { highlight(el); });
+  }
+  function byPlaceholder(root, kw) {
+    var ins = (root || document).querySelectorAll('input, textarea');
+    for (var i = 0; i < ins.length; i++) if ((ins[i].getAttribute('placeholder') || '').indexOf(kw) >= 0) return ins[i];
+    return null;
+  }
+  function chatNameInput() {
+    var scope = $('b5pg-voice') || document;
+    var ins = scope.querySelectorAll('input');
+    for (var i = 0; i < ins.length; i++) {
+      var ph = ins[i].getAttribute('placeholder') || '';
+      if (ph.indexOf('名字') >= 0 || ph.indexOf('起名') >= 0) return ins[i];
+    }
+    var cur = (lsGet('gtHcName') || '').trim();
+    if (cur) for (var j = 0; j < ins.length; j++) if ((ins[j].value || '').trim() === cur) return ins[j];
+    var chat = $('b14pg-chat');
+    return chat ? (chat.querySelector('input') || chat.firstElementChild) : null;
+  }
+  function openTray() {
+    try {
+      if (window.__b40 && __b40.state && !__b40.state().barOpen && __b40.toggle) __b40.toggle();
+    } catch (e) {}
+  }
+
+  /* ---------------- the six pages ---------------- */
+  function row(name, desc, fn) { return { name: name, desc: desc, fn: fn }; }
+  var PAGES = [
+    { id: 'sys', tab: '系统', title: '系统', rows: [
+      row('中转地址', '同步和 AI 共用的那一个地址，在「AI 接口」页第一行填', function () {
+        tileRoute('AI 接口', 'b3pg-ai', function () { land($('b3Proxy'), '中转地址在「AI 接口」页第一行'); });
+      }),
+      row('多端同步', '手机和电脑互相对账，设置和作品自动跟走', 'SYNC'),
+      row('版本与更新', '看当前版本、检查新版、一键更新，在「音乐与更多」页的版本盒里', function () {
+        tileRoute('音乐与更多', 'pg-more', function () { land($('b11ChkBtn') || $('b28ChkBtn'), '版本盒在「音乐与更多」页靠下处'); });
+      })
+    ] },
+    { id: 'api', tab: '接口与密钥', title: '接口与密钥', rows: [
+      row('供应商槽', '现在用哪家 AI（智谱 / 百炼 / 火山 / 自定义），在「AI 接口」页顶上选', function () {
+        tileRoute('AI 接口', 'b3pg-ai', function () {
+          land(document.querySelector('#b3pg-ai .b3-card') || $('b3Proxy'), '供应商槽在「AI 接口」页顶上');
+        });
+      }),
+      row('智谱的钥匙', '供 AI 参谋、问宝子和生图用；框在语音页的云端面板里（就这一把，不复制）', function () {
+        tileRoute('语音包', 'b5pg-voice', function () { land($('vxCloudKey'), '智谱钥匙框在语音页的云端面板里'); });
+      }),
+      row('百炼的钥匙', '账号欠费停用中：现在语音走中转的硅基流动，这把钥匙先留着，充值后原路自己恢复', function () {
+        tileRoute('语音包', 'b5pg-voice', function () { land($('vxBlKey'), '百炼钥匙框在语音页的云端面板里'); });
+      }),
+      row('火山方舟的钥匙', '供 AI 融合、人物效果生图用，框在「AI 接口」页', function () {
+        tileRoute('AI 接口', 'b3pg-ai', function () { land(byPlaceholder($('b3pg-ai'), '火山方舟'), '火山钥匙框在「AI 接口」页'); });
+      }),
+      row('备用槽', '自定义供应商槽：别家的接口地址和钥匙填这里', function () {
+        tileRoute('AI 接口', 'b3pg-ai', function () {
+          land(document.querySelector('#b3pg-ai .b3-card') || $('b3Proxy'), '备用槽在「AI 接口」页的供应商区');
+        });
+      }),
+      row('粘贴 / 清空小钮', '每个钥匙框、地址框旁边都有，不用手打长串', function () {
+        tileRoute('语音包', 'b5pg-voice', function () { land($('vxCloudKey'), '钥匙框旁边就有粘贴和清空小钮'); });
+      }),
+      row('AI 融合（配置面）', '功能本体在融合页；这里带你去它的接口配置卡', function () {
+        tileRoute('融合组合', 'b2pg-fuse', function () { land($('b3AiCard'), 'AI 融合卡在融合页里'); });
+      }),
+      row('人物效果（配置面）', '和 AI 融合同一张卡，接口共用', function () {
+        tileRoute('融合组合', 'b2pg-fuse', function () { land($('b3AiCard'), '人物效果卡在融合页里'); });
+      })
+    ] },
+    { id: 'voice', tab: '语音', title: '语音', rows: [
+      row('离线耳朵', '没网也能听懂短句的耳朵；操作面在语音包页，这是它的配置登记', function () {
+        tileRoute('语音包', 'b5pg-voice', function () { land($('vxEntryOffline'), '离线耳朵在语音包页里'); });
+      }),
+      row('云端音色', '小星开口的声音在这儿换：云端音色、设备音色都在语音包页', function () {
+        tileRoute('语音包', 'b5pg-voice', function () { land($('vxSRate'), '音色和语速在语音包页的音色区'); });
+      }),
+      row('语速 / 音调', '小星说话的快慢和高低，归你自己拖', function () {
+        tileRoute('语音包', 'b5pg-voice', function () { land($('vxSRate'), '语速滑杆在语音包页的音色区'); });
+      }),
+      row('实时版对话', '还没通：中转的实时通道没部署前，先用链路版聊，一样能开口说话', function () {
+        tileRoute('语音包', 'b5pg-voice', function () { land($('b14WsId') || $('b14SegRelay'), '实时版设置在语音页的聊天卡里'); });
+      }),
+      row('聊天名字', '给小星改名字，改名口在语音页的聊天卡里', function () {
+        tileRoute('语音包', 'b5pg-voice', function () { land(chatNameInput(), '改名口在语音页的聊天卡里'); });
+      })
+    ] },
+    { id: 'gest', tab: '手势', title: '手势', rows: [
+      row('手势开关', '开摄像头隔空控制的开关，在面板动作栏', function () {
+        modeRoute('act', 'b22pg-act', function () { land($('btnGesture'), '手势开关在面板动作栏'); });
+      }),
+      row('手势调校 · 灵敏度与摄像头', '识别太灵敏或不灵敏、用哪只摄像头，都在这盒里调', function () {
+        modeRoute('act', 'b22pg-act', function () { land($('b47Box') || $('btnGesture'), '手势调校盒在动作页手势开关旁'); });
+      }),
+      row('手势绑定 · 带路', '哪个手势绑哪个动作、绑节目单，在带路页里看和改', function () {
+        tileRoute('带路', 'b6pg-guide', function () {
+          var pg = $('b6pg-guide');
+          land(pg ? (pg.querySelector('h1,h2,h3,.b6-h') || pg.firstElementChild) : null, '带路页没打开，从面板首页点「带路」磁贴');
+        });
+      })
+    ] },
+    { id: 'disp', tab: '显示与性能', title: '显示与性能', rows: [
+      row('界面外观', '新界面（毛玻璃）和旧观感之间换，在「音乐与更多」页', function () {
+        tileRoute('音乐与更多', 'pg-more', function () { land($('b10SkinBtn'), '界面外观钮在「音乐与更多」页'); });
+      }),
+      row('大屏模式', '舞台底部细条上的钮：点它全屏横屏，界面自动让开', function () {
+        land($('btnBigScreen'), '大屏模式钮在舞台底部细条上');
+      }),
+      row('浮标位置复位', '拖乱了的小浮标一键各回各位，在「音乐与更多」页', function () {
+        tileRoute('音乐与更多', 'pg-more', function () { land($('b26FloatResetBtn'), '浮标复位钮在「音乐与更多」页'); });
+      }),
+      row('面板大小 · 默认大小', '面板宽窄长在墙头上：拖边改宽、点「大」最大化、点「—」收成窄轨，大小自动记住', function () {
+        var w = $('b48Insp');
+        land(w ? w.querySelector('.b48-wall-h') : null, '电脑端左右两面墙的墙头就是面板大小控制');
+      }),
+      row('专业模式', '召唤条上的「专业」钮：面板停靠成右侧整栏，滚动更顺手', function () {
+        openTray();
+        after(450, function () { land($('xc41ProBtn'), '专业模式钮在召唤条上，先点右下角小球把条叫出来'); });
+      }),
+      row('流畅模式', '召唤条里的钮：点数降低、先保流畅，老设备和大场面时开它', function () {
+        openTray();
+        after(450, function () { land($('b2SmoothBtn'), '流畅模式钮在召唤条里，先点右下角小球把条叫出来'); });
+      })
+    ] },
+    { id: 'data', tab: '数据与存档', title: '数据与存档', rows: [
+      row('配置码', '把接口配置打包成一串码：换设备粘过去，钥匙和中转就都恢复了', function () {
+        tileRoute('AI 接口', 'b3pg-ai', function () { land($('b11ExpBtn'), '配置码在「AI 接口」页靠下处'); });
+      }),
+      row('存档搬家', '作品和设置打包导出 / 导入 / 回滚，换版本换设备都不丢', function () {
+        tileRoute('存档搬家', 'b9pg-archive', function () {
+          var pg = $('b9pg-archive');
+          land(pg ? (pg.querySelector('button') || pg.firstElementChild) : $('b9Tile'), '存档搬家页没打开，从面板首页点它的磁贴');
+        });
+      }),
+      row('刚才的样子', '软件自动记住你最近的样子，神仙状态丢了从这儿一键找回', function () {
+        if (window.__b53 && __b53.open) __b53.open();
+        else toast54('留影还没就绪，稍等几秒再试', 2600);
+      }),
+      row('我的作品', '你存过的整套舞台（作品、扫描、节目单）都在「我的」页', function () {
+        tileRoute('我的', 'b2pg-mine', function () {
+          var pg = $('b2pg-mine');
+          land(pg ? (pg.querySelector('h1,h2,h3,.b2-ct') || pg.firstElementChild) : null, '「我的」页没打开，从面板首页点它的磁贴');
+        });
+      })
+    ] }
+  ];
+
+  /* ---------------- overlay ---------------- */
+  var overlay = null, tabsEl = null, bodyEl = null, syncTxt = null, cur = lsGet('b54Tab') || 'sys';
+  if (!PAGES.some(function (p) { return p.id === cur; })) cur = 'sys';
+  function syncLine() {
+    try {
+      if (!window.__b46Sync || !__b46Sync.status) return '同步状态读不到（同步层还没就绪）';
+      var s = __b46Sync.status();
+      if (!s.hub) return '还没连上同步主机：在「中转地址」里填了中转，同步才有地方去。';
+      var t = '同步主机：' + s.hub + ' · ' + (s.on ? '已开启' : '未开启') + ' · 本机待同步 ' + (s.keys || 0) + ' 项';
+      if (s.lastError) t += ' · 上次出错：' + s.lastError;
+      return t;
+    } catch (e) { return '同步状态读不到'; }
+  }
+  function build() {
+    overlay = ce('div'); overlay.id = 'b54Set';
+    var card = ce('div', 'b54-card');
+    var h = ce('div', 'b54-h');
+    h.appendChild(ce('span', 'b54-t', '⚙ 设置'));
+    var x = ce('button', 'b54-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', '关闭设置');
+    x.addEventListener('click', close);
+    h.appendChild(x);
+    card.appendChild(h);
+    tabsEl = ce('div', 'b54-tabs');
+    PAGES.forEach(function (p) {
+      var b = ce('button', 'b54-tab', p.tab); b.type = 'button'; b.dataset.pg = p.id;
+      b.addEventListener('click', function () { show(p.id); });
+      tabsEl.appendChild(b);
+    });
+    card.appendChild(tabsEl);
+    bodyEl = ce('div', 'b54-body');
+    card.appendChild(bodyEl);
+    overlay.appendChild(card);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+    document.body.appendChild(overlay);
+    show(cur);
+  }
+  function show(id) {
+    cur = id; lsSet('b54Tab', id);
+    tabsEl.querySelectorAll('.b54-tab').forEach(function (b) { b.classList.toggle('on', b.dataset.pg === id); });
+    var pg = PAGES.filter(function (p) { return p.id === id; })[0];
+    bodyEl.innerHTML = '';
+    pg.rows.forEach(function (r) {
+      if (r.fn === 'SYNC') {
+        var box = ce('div', 'b54-sync');
+        box.appendChild(ce('div', 'b54-rn', '🔄 ' + r.name));
+        box.appendChild(ce('div', 'b54-rd', r.desc));
+        syncTxt = ce('div', 'b54-sync-t', syncLine());
+        box.appendChild(syncTxt);
+        var sb = ce('button', 'b54-sync-b', '立即同步'); sb.type = 'button';
+        sb.addEventListener('click', function () {
+          try {
+            if (window.__b46Sync && __b46Sync.syncNow) {
+              __b46Sync.syncNow();
+              toast54('已让它同步一次，状态马上刷新', 2400);
+              setTimeout(function () { if (syncTxt) syncTxt.textContent = syncLine(); }, 1600);
+            } else toast54('同步层还没就绪', 2600);
+          } catch (e) { toast54('同步没成，看看中转地址填对没', 3000); }
+        });
+        box.appendChild(sb);
+        bodyEl.appendChild(box);
+        return;
+      }
+      var b = ce('button', 'b54-row'); b.type = 'button';
+      b.innerHTML = '<span class="b54-rn">' + r.name + '</span><span class="b54-rd">' + r.desc + '</span><span class="b54-go">去设置 ▸</span>';
+      b.addEventListener('click', function () { close(); after(60, r.fn); });
+      bodyEl.appendChild(b);
+    });
+    bodyEl.scrollTop = 0;
+  }
+  function open() { if (!overlay) build(); show(cur); overlay.classList.add('open'); if (cur === 'sys' && syncTxt) syncTxt.textContent = syncLine(); }
+  function close() { if (overlay) overlay.classList.remove('open'); }
+
+  /* settings entry interception: any real click on #b21BandSet lands here */
+  document.addEventListener('click', function (e) {
+    if (navBypass) return;
+    var t = e.target;
+    if (t && t.closest && t.closest('#b21BandSet')) {
+      e.preventDefault(); e.stopPropagation();
+      open();
+    }
+  }, true);
+
+  var B54 = {
+    version: 'batch54-settings6',
+    open: open,
+    close: close,
+    goto: function (id) { open(); if (PAGES.some(function (p) { return p.id === id; })) show(id); },
+    state: function () { return { version: B54.version, open: !!(overlay && overlay.classList.contains('open')), page: cur, pages: PAGES.map(function (p) { return p.id; }) }; }
+  };
+  window.__b54 = B54;
+})();
+
+</script>
 </body>
 </html>
