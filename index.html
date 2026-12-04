@@ -56208,5 +56208,181 @@ html.b48-perf #b49Play{display:none !important}
 })();
 
 </script>
+
+<style id="b58Style">
+/* batch58: only the fallback highlight needs a style; stack items, phone
+   chips and more-grid buttons reuse b48/b49/b52 classes verbatim. */
+.b58-hl{outline:3px solid #ffd76a!important;outline-offset:2px;border-radius:8px;box-shadow:0 0 0 6px rgba(255,215,106,.25)!important}
+
+</style>
+<script id="b58Script">
+/* ================= batch58 · 写字回归一等入口（紧急修复） =================
+   Add-on layer only: main script and batches 1-57 untouched; stripping
+   this layer returns the 收官版 (v1163.9) byte-identical.
+
+   起因：新架构元素栈（b48）与手机畅玩面（b49/b52）独缺头牌功能「写字」，
+   用户真机发现「写字没有了」。功能本体完好（文字页 #pg-text / #nameInput
+   都在，b55 注册表「写字」条目可直达），缺的只是入口。本层补三处一等入口，
+   全部走 b55 注册表同一条已验路由（__b55.go），不另写落点、不复制控件：
+   1) 桌面元素栈：✍️写字 紧跟造型之后（选中态/检查器联动复刻 b48
+      selectItem 的 DOM 口径，检查器给文字页带路行）。
+   2) 手机畅玩面 chips 条：✍️写字 chip 紧跟造型 chip（同 .b49-chip 规格，
+      chips 条横滑，不挤招牌行）。
+   3) b52 调态「更多」sheet：自加第二行 grid（写字/融合/卡包），不碰
+      b52/b53 已有的第一行。
+   顺带全栈盘点补漏（B 表元素级条目逐项对账，详见层尾 state）：
+   - 融合：B 表 2.4 的融合元素此前在元素栈无条目 → 栈补 🔀融合
+     （特效之后），手机更多行同步补。
+   - 生日卡包：B 表 2.7 #109 明定「元素栈『玩法』条目」→ 栈补 🎁卡包
+     （节目单之后），手机更多行同步补。
+   其余 B 表元素级条目均已有栈/chips 入口（造型/照片/音乐/手势/特效/
+   轨道/节目单/出片/刚才的样子），2.2 的背景/点缀/底座归特效条目下的
+   特效页分组（壳既定口径），18–23 写字六条同归文字页（本层写字条目
+   落点即该页 #nameInput，19–23 页内控件随页可达、且各有注册表直达）。
+   保护接口一概不碰；gt 键不改名不删；语音链路不碰；文案避开「分享」。 */
+(function () {
+  'use strict';
+  if (window.__b58) return;
+  function $(id) { return document.getElementById(id); }
+  function ce(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function trulyVisible(el) {
+    if (!el) return false;
+    var n = el;
+    while (n && n !== document.body) { if (getComputedStyle(n).display === 'none') return false; n = n.parentElement; }
+    return el.offsetHeight > 0;
+  }
+
+  var TEXT = { id: 'text', ic: '✍️', name: '写字', after: 'shape', go: '写字',
+    home: '文字页 · 写字成形与名字各组（大小/样式/字体都在那儿）',
+    note: '头牌功能：输名字，粒子自动拼成字；改大小、换样式、选字体都在文字页里。' };
+  var EXTRA = [
+    TEXT,
+    { id: 'fuse', ic: '🔀', name: '融合', after: 'fx', go: '融合',
+      home: '融合页 · 选两个造型融合（融合工作台在页下半）',
+      note: '选中两个造型融合成一个；双手双造型融合与「录这段融合」都在融合工作台。' },
+    { id: 'cards', ic: '🎁', name: '卡包', after: 'plist', go: '生日卡包',
+      home: '生日卡包 · 全屏玩法（撕包抽卡，最后点亮主角造型）',
+      note: '独立玩法：撕开卡包抽卡，结尾成形可以是造型、也可以是一句文字。' }
+  ];
+  function itemById(id) { for (var i = 0; i < EXTRA.length; i++) if (EXTRA[i].id === id) return EXTRA[i]; return null; }
+
+  /* ---------------- routing: b55 registry first, tile fallback ---------------- */
+  function tileFallback(tileTxt, pageId, targetId) {
+    var tiles = document.querySelectorAll('#pgHome .pg-tile'), tile = null;
+    for (var i = 0; i < tiles.length; i++) { if ((tiles[i].textContent || '').indexOf(tileTxt) >= 0) { tile = tiles[i]; break; } }
+    if (!tile) return;
+    tile.click();
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      var pg = $(pageId);
+      if (pg && trulyVisible(pg)) {
+        clearInterval(iv);
+        var t = (targetId && trulyVisible($(targetId))) ? $(targetId) : pg;
+        try { t.scrollIntoView({ block: 'center' }); } catch (e) {}
+        t.classList.add('b58-hl');
+        setTimeout(function () { t.classList.remove('b58-hl'); }, 2600);
+      } else if (n === 6) { tile.click(); }
+      else if (n > 14) clearInterval(iv);
+    }, 450);
+  }
+  function route58(it) {
+    if (window.__b55 && __b55.go && __b55.go(it.go)) return;
+    if (it.id === 'text') tileFallback('文字', 'pg-text', 'nameInput');
+    else if (it.id === 'fuse') tileFallback('融合组合', 'b2pg-fuse', null);
+    else if (it.id === 'cards') { if (window.__b38 && __b38.openCards) __b38.openCards(); else tileFallback('生日卡包', 'b2pg-mine', null); }
+  }
+
+  /* ---------------- desktop stack (b48 selectItem DOM replica) ---------------- */
+  function select58(it) {
+    var stack = $('b48Stack');
+    if (stack) {
+      try { if (window.__b48) __b48.sel = it.id; } catch (e) {}
+      stack.querySelectorAll('.b48-item').forEach(function (b) { b.classList.toggle('on', b.dataset.id === it.id); });
+      var cur = document.querySelector('#b48Insp .b48-insp-cur');
+      var body = document.querySelector('#b48Insp .b48-insp-b');
+      if (cur) cur.textContent = '正在调：' + it.name;
+      if (body) {
+        body.innerHTML = '';
+        body.appendChild(ce('div', null, '参数老家：' + it.home + '。'));
+        var go = ce('button', 'b48-go', '在原面板里打开它'); go.type = 'button';
+        go.addEventListener('click', function () { route58(it); });
+        body.appendChild(go);
+        body.appendChild(ce('div', 'b48-note', it.note));
+      }
+    }
+    route58(it);
+  }
+  function injectStack() {
+    var list = document.querySelector('#b48Stack .b48-wall-b');
+    if (!list) return;
+    EXTRA.forEach(function (it) {
+      if ($('b58Item-' + it.id)) return;
+      var anchor = list.querySelector('.b48-item[data-id="' + it.after + '"]');
+      if (!anchor) return;
+      var b = ce('button', 'b48-item'); b.type = 'button'; b.id = 'b58Item-' + it.id; b.dataset.id = it.id;
+      b.innerHTML = '<span class="b48-ic">' + it.ic + '</span><span class="b48-lb">' + it.name + '</span><span class="b48-st"></span>';
+      b.addEventListener('click', function () { select58(it); });
+      anchor.after(b);
+    });
+  }
+
+  /* ---------------- phone play-face chip ---------------- */
+  function injectChip() {
+    var chips = $('b49Chips');
+    if (!chips || $('b58Chip-text')) return;
+    var anchor = $('b49Chip-shape');
+    if (!anchor) return;
+    var b = ce('button', 'b49-chip'); b.type = 'button'; b.id = 'b58Chip-text'; b.dataset.id = 'text';
+    b.innerHTML = '<span class="b49-ci">✍️</span><span class="b49-cl">写字</span>';
+    b.addEventListener('click', function () {
+      chips.querySelectorAll('.b49-chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+      route58(TEXT);
+    });
+    anchor.after(b);
+  }
+
+  /* ---------------- b52 tune-mode more sheet: second grid row ---------------- */
+  function injectMore() {
+    var sheet = $('b52Sheet');
+    if (!sheet || $('b58MoreRow')) return;
+    var row = ce('div', 'b52-more-grid'); row.id = 'b58MoreRow';
+    EXTRA.forEach(function (it) {
+      var b = ce('button', 'b52-more'); b.type = 'button'; b.id = 'b58More-' + it.id;
+      b.innerHTML = '<span class="b52-mi">' + it.ic + '</span><span>' + it.name + '</span>';
+      b.addEventListener('click', function () {
+        var x = $('b52SheetX'); if (x) x.click();
+        setTimeout(function () { route58(it); }, 60);
+      });
+      row.appendChild(b);
+    });
+    var note = sheet.querySelector('.b52-sheet-note');
+    if (note) sheet.insertBefore(row, note); else sheet.appendChild(row);
+  }
+
+  function tick58() {
+    injectStack(); injectChip(); injectMore();
+    /* 写字 chip 的 .on 只在它自己路由后保留；别的 chip 升起 sheet 时清掉 */
+    var chip = $('b58Chip-text');
+    if (chip && chip.classList.contains('on') && window.__b49 && __b49.state && __b49.state().sheetOpen) chip.classList.remove('on');
+  }
+  setInterval(tick58, 1200);
+  tick58();
+
+  window.__b58 = {
+    version: 'batch58-text-entry',
+    goText: function () { select58(TEXT); },
+    go: function (id) { var it = itemById(id); if (it) select58(it); },
+    state: function () {
+      return {
+        version: 'batch58-text-entry',
+        stackText: !!$('b58Item-text'), stackFuse: !!$('b58Item-fuse'), stackCards: !!$('b58Item-cards'),
+        chipText: !!$('b58Chip-text'), moreRow: !!$('b58MoreRow')
+      };
+    }
+  };
+})();
+
+</script>
 </body>
 </html>
