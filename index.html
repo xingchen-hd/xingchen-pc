@@ -56806,5 +56806,106 @@ html.b48-perf #b49Play{display:none !important}
 })();
 
 </script>
+
+<style id="b61Style">
+.b61-add{border-style:dashed;border-color:rgba(111,141,255,.55);background:rgba(111,141,255,.07);color:#cfe0ff}
+.b61-add:hover{background:rgba(111,141,255,.16)}
+.b61-more{border-style:dashed;border-color:rgba(111,141,255,.55)}
+.b61-hl{outline:2px solid #6f8dff!important;outline-offset:2px;box-shadow:0 0 0 4px rgba(111,141,255,.25)!important}
+
+</style>
+<script id="b61Script">
+/* ================= batch61 · 「＋添加元素」入口（决策版 C3 落定） =================
+   Add-on layer only: main script and batches 1-60 untouched; stripping
+   this layer returns the 小星版 (v1163.12) byte-identical.
+
+   C3「AI 生成新造型主位」按推荐落定＝生成即添加：元素栈底部设
+   「＋ 添加元素」动作行，点它直达现有 AI 生成新造型流程（b7 造型
+   扩展页首段：说形状→AI 生图→扫描预览→采样成形→存进我的造型，
+   1126 定版流程，本层不改流程本身，只加入口与路由）：
+   1) 桌面：#b48Stack 列表底部加虚线动作行（＋ 添加元素），与元素
+      条目视觉区分（虚线边＋加号＋「AI 生成」标），点击不占选中态。
+   2) 手机：b52「更多」sheet 加一行「＋ 添加元素」，同路由。
+   路由复用 b55 注册表已验条目「AI生成新造型」（__b55.go，落点
+   b7pg-expand 页）；落点后本层再高亮流程起点输入框 #b7GenInput
+   并给回执 toast。注册表不可用时回退点首页「造型扩展」磁贴。
+   保护接口一概不碰；gt 键不改名不删；语音链路不碰；文案避开「分享」。 */
+(function () {
+  'use strict';
+  if (window.__b61) return;
+  function $(id) { return document.getElementById(id); }
+  function ce(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
+  function vis(el) {
+    if (!el) return false;
+    var n = el;
+    while (n && n !== document.body) { if (getComputedStyle(n).display === 'none') return false; n = n.parentElement; }
+    return el.offsetHeight > 0;
+  }
+  function toast(msg) {
+    try {
+      if (typeof window.showToast === 'function') { window.showToast(msg, 3000); return; }
+      var t = $('toast');
+      if (t) { t.textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 3000); }
+    } catch (e) {}
+  }
+  function hl(el) {
+    if (!el) return;
+    try { el.scrollIntoView({ block: 'center' }); } catch (e) {}
+    el.classList.add('b61-hl');
+    setTimeout(function () { el.classList.remove('b61-hl'); }, 2800);
+  }
+  function land() {
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      var pg = $('b7pg-expand'), inp = $('b7GenInput');
+      if (pg && vis(pg)) {
+        clearInterval(iv);
+        hl(inp || pg);
+        toast('已到「AI 生成新造型」：输入一个形状，AI 画出来成形');
+      } else if (n > 25) clearInterval(iv);
+    }, 300);
+  }
+  function goAdd() {
+    if (window.__b55 && __b55.go && __b55.go('AI生成新造型')) { land(); return; }
+    var tiles = document.querySelectorAll('#pgHome .pg-tile');
+    for (var i = 0; i < tiles.length; i++) {
+      if ((tiles[i].textContent || '').indexOf('造型扩展') >= 0) { tiles[i].click(); land(); return; }
+    }
+    toast('生成新造型的入口还没就绪，稍等一下再试');
+  }
+  function injectStack() {
+    var list = document.querySelector('#b48Stack .b48-wall-b');
+    if (!list || $('b61AddRow')) return;
+    var b = ce('button', 'b48-item b61-add'); b.type = 'button'; b.id = 'b61AddRow';
+    b.innerHTML = '<span class="b48-ic">＋</span><span class="b48-lb">添加元素</span><span class="b48-st">AI 生成</span>';
+    b.addEventListener('click', goAdd);
+    list.appendChild(b);
+  }
+  function injectMore() {
+    var sheet = $('b52Sheet');
+    if (!sheet || $('b61MoreRow')) return;
+    var row = ce('div', 'b52-more-grid'); row.id = 'b61MoreRow';
+    var b = ce('button', 'b52-more b61-more'); b.type = 'button'; b.id = 'b61More-add';
+    b.innerHTML = '<span class="b52-mi">＋</span><span>添加元素</span>';
+    b.addEventListener('click', function () {
+      var x = $('b52SheetX'); if (x) x.click();
+      setTimeout(goAdd, 60);
+    });
+    row.appendChild(b);
+    var note = sheet.querySelector('.b52-sheet-note');
+    if (note) sheet.insertBefore(row, note); else sheet.appendChild(row);
+  }
+  function tick() { injectStack(); injectMore(); }
+  setInterval(tick, 1500);
+  tick();
+  window.__b61 = {
+    version: 'batch61-add-element',
+    go: goAdd,
+    state: function () { return { stackRow: !!$('b61AddRow'), moreRow: !!$('b61MoreRow') }; }
+  };
+})();
+
+</script>
 </body>
 </html>
