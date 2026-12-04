@@ -505,6 +505,7 @@
             <button class="p-chip" type="button" data-bgfx="petalfall">花瓣雨</button>
             <button class="p-chip" type="button" data-bgfx="starring">星环</button>
           </div>
+          <div class="p-slider"><span>星云亮度</span><input id="rngNebulaBri" type="range" min="0" max="80" step="5" value="40" /><em id="valNebulaBri">40%</em></div>
           <button id="btnBgTint" class="p-btn" type="button">背景底色：星空黑</button>
           <button id="btnRhythm" class="p-btn" type="button">律动：旋转</button>
           <div class="p-parttitle">律动组合（可多选叠加）</div>
@@ -9701,7 +9702,19 @@ three/build/three.module.js:
         P.line = 0;
       }, { FORMED: 1, GATE_FORM: 1, AMBIENT_SYS: 1 });
       bgNebulaPts.visible = false;
-      bgNebulaPts.material.uniforms.uSysA.value = 0.55;
+      var nebulaBriPct = 40;
+      try { var svNB = parseInt(window.localStorage.getItem('gtNebulaBri'), 10); if (svNB >= 0 && svNB <= 80) nebulaBriPct = svNB; } catch (e) {}
+      bgNebulaPts.material.uniforms.uSysA.value = nebulaBriPct / 100;
+      function setNebulaBri(pct) {
+        pct = Math.round(parseFloat(pct) || 0);
+        if (pct < 0) pct = 0; if (pct > 80) pct = 80;
+        nebulaBriPct = pct;
+        try { window.localStorage.setItem('gtNebulaBri', String(pct)); } catch (e) {}
+        bgNebulaPts.material.uniforms.uSysA.value = pct / 100;
+        var rNB = document.getElementById('rngNebulaBri'), vNB = document.getElementById('valNebulaBri');
+        if (rNB) rNB.value = String(pct);
+        if (vNB) vNB.textContent = pct + '%';
+      }
       scene.add(bgNebulaPts);
       tierSystems.push({ points: bgNebulaPts, count: 240 });
 
@@ -12107,6 +12120,13 @@ three/build/three.module.js:
         setBgTint(next);
         showToast('背景底色：' + BG_TINTS[next].name);
       });
+      var rngNebulaBriEl = document.getElementById('rngNebulaBri');
+      if (rngNebulaBriEl) {
+        rngNebulaBriEl.value = String(nebulaBriPct);
+        var valNebulaBriEl = document.getElementById('valNebulaBri');
+        if (valNebulaBriEl) valNebulaBriEl.textContent = nebulaBriPct + '%';
+        rngNebulaBriEl.addEventListener('input', function () { setNebulaBri(parseFloat(rngNebulaBriEl.value)); });
+      }
       applyBgState();
       applyBgTint();
       syncLineFxBtn();
@@ -15361,6 +15381,8 @@ three/build/three.module.js:
         getBgVis: function () { return { rain: bgRainPts.visible, aurora: bgAuroraPts.visible, snow: bgSnowPts.visible, firefly: bgFireflyPts.visible, meteor: bgMeteorPts.visible, nebula: bgNebulaPts.visible }; },
         getBgTint: function () { return bgTint; },
         setBgTint: function (t) { setBgTint(t); },
+        getNebulaBri: function () { return nebulaBriPct; },
+        setNebulaBri: function (pct) { setNebulaBri(pct); showToast('星云亮度：' + nebulaBriPct + '%'); },
         getFwFired: function () { return fwFired; },
         getNameStyle: function () { return nameStyle; },
         setNameStyle: function (s3) {
