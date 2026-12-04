@@ -56342,7 +56342,13 @@ html.b48-perf #b49Play{display:none !important}
       else if (n > 14) clearInterval(iv);
     }, 450);
   }
+  /* b63 补：b55 路由只切页不开面板；照 b6 口径，路由前确保面板打开。 */
+  function ensureOpen58() {
+    var p = $('panel');
+    if (p && !p.classList.contains('open')) { var f = $('fab'); if (f) f.click(); }
+  }
   function route58(it) {
+    ensureOpen58();
     if (window.__b55 && __b55.go && __b55.go(it.go)) return;
     if (it.id === 'text') tileFallback('文字', 'pg-text', 'nameInput');
     else if (it.id === 'fuse') tileFallback('融合组合', 'b2pg-fuse', null);
@@ -56953,5 +56959,54 @@ html.b48-perf #b49Play{display:none !important}
 #panel .p-actionbar{max-height:calc(100% - 270px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
 
 </style>
+
+<script id="b63Script">
+/* ============ batch63 · 写字点了没页面（真机故障修复） ============
+   根因：.p-scroll 里众 .pg 页之前排着常驻行（约 330px），深层页切过去只排
+   在其下方；showPg 只把 scrollTop 归零，页顶落在小滚动窗折下 330px 处、
+   输入框被 .p-actionbar 压住——真机看就是「点写字没反应」。b58 当时只验
+   元素存在/CSS 可见、没验视口命中，故未拦住。修法：深层页（.p-scroll 内
+   .pg/.b*pg，pgHome 除外）成为当前页或面板重开时，把页顶对齐视口顶一次；
+   b22 第一屏在场时跳过。另给 b58 的 route58 补了 ensure-open。 */
+(function () {
+  'use strict';
+  var panel = document.getElementById('panel');
+  if (!panel) return;
+  var sc = panel.querySelector('.p-scroll');
+  if (!sc) return;
+  var SEL = '.pg.on,.b2pg.on,.b3pg.on,.b4pg.on,.b5pg.on,.b6pg.on,.b7pg.on,.b8pg.on,.b9pg.on,.b14pg.on';
+  var lastId = null, wasOpen = false, timer = 0;
+  function activePage() {
+    if (document.body.classList.contains('b22-home')) return null;
+    var els = sc.querySelectorAll(SEL);
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].id && els[i].id !== 'pgHome' && els[i].getBoundingClientRect().height > 0) return els[i];
+    }
+    return null;
+  }
+  function check() {
+    var open = panel.classList.contains('open');
+    var pg = open ? activePage() : null;
+    var id = pg ? pg.id : null;
+    if (pg && (id !== lastId || !wasOpen)) {
+      var sr = sc.getBoundingClientRect(), pr = pg.getBoundingClientRect();
+      var d = pr.top - sr.top;
+      if (d > 1 || d < -1) sc.scrollTop += d;
+    }
+    lastId = id;
+    wasOpen = open;
+  }
+  /* 节流不用防抖：面板 class 变更成串，重置式防抖会被饿死（实测 24:2）；
+     首个变更排程、后续不重置，再加轮询兜底。check 按页 id 门控、无副作用。 */
+  function soon() {
+    if (timer) return;
+    timer = setTimeout(function () { timer = 0; check(); }, 120);
+  }
+  new MutationObserver(soon).observe(panel, { attributes: true, attributeFilter: ['class'], subtree: true });
+  setInterval(check, 800);
+  window.__b63 = { check: check, version: 'batch63' };
+})();
+
+</script>
 </body>
 </html>
