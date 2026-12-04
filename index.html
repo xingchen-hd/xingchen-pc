@@ -54026,5 +54026,301 @@ html.b48-perf #b49Play{display:none !important}
 
 
 </script>
+
+<style id="b53Style">
+/* batch53 · 自动留影（刚才的样子） */
+#b53Panel{position:fixed;inset:0;z-index:99990;display:none;background:rgba(4,6,18,.66);backdrop-filter:blur(2px)}
+#b53Panel.open{display:flex;align-items:center;justify-content:center}
+.b53-card{width:min(520px,92vw);max-height:84dvh;overflow-y:auto;background:#12172b;border:1px solid rgba(130,150,255,.28);border-radius:16px;padding:16px 16px 12px;box-sizing:border-box;color:#e8ecff;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.b53-h{display:flex;align-items:center}
+.b53-t{font-size:17px;font-weight:700;color:#fff}
+.b53-x{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1px solid rgba(150,170,255,.35);background:rgba(255,255,255,.07);color:#dbe2ff;font-size:13px;cursor:pointer;flex:none}
+.b53-note{margin:10px 0 12px;font-size:12px;color:#8b96bd;line-height:1.6}
+.b53-list{display:flex;flex-direction:column;gap:8px}
+.b53-empty{font-size:13px;color:#aab4d8;line-height:1.6;padding:8px 2px}
+.b53-row{border:1px solid rgba(120,140,255,.16);border-radius:12px;background:rgba(255,255,255,.04);overflow:hidden}
+.b53-row.open{border-color:#6f8dff;background:rgba(111,141,255,.10)}
+.b53-row-h{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;background:none;border:none;color:#e8ecff;font-size:13px;cursor:pointer;text-align:left;box-sizing:border-box}
+.b53-time{font-weight:700;color:#fff;flex:none}
+.b53-tag{flex:none;font-size:11px;color:#0d1020;background:#9fe8b1;border-radius:6px;padding:1px 6px}
+.b53-sum{color:#c3cbec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b53-det{padding:0 12px 12px}
+.b53-det-t{font-size:12px;color:#8b96bd;margin-bottom:8px}
+.b53-back{width:100%;padding:10px;border-radius:10px;border:1px solid #6f8dff;background:rgba(111,141,255,.22);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.b53-back:active{background:rgba(111,141,255,.4)}
+.b53-more-n{margin-left:auto;font-size:11px;color:#9fe8b1}
+@media (max-width:760px){
+  #b53Panel.open{align-items:flex-end}
+  .b53-card{width:100vw;max-height:86dvh;border-radius:18px 18px 0 0}
+}
+
+</style>
+<script id="b53Script">
+/* ================= batch53 · 自动留影（刚才的样子） =================
+   Add-on layer only: main script and batches 1-52 untouched; stripping
+   this layer returns the b52 build byte-identical.
+
+   What this layer builds（问题清单 A6 根治，用户已认可）:
+   - 后台自动记舞台状态：gt* 键（collectAll 口径，本机键按 b46 DENY
+     排除、gtAi* 不入快照——钥匙配置永不回滚）发生有意义的变化后，
+     防抖 3 秒记一张；开机记一张；同状态不重复记。
+   - 环形保留：最多 20 张，且总量 ≤ 约 900KB（实测：新档单张约
+     0.3KB、常规约 21KB、含大作品库约 100KB），超预算丢最旧，最少留 6。
+   - 存本机键 b53Shots（非 gt、不进同步）。
+   - 入口：桌面元素栈加「🕘 刚才的样子」；手机在 b52「更多」sheet
+     里加一行。时间轴列表（时间＋一句话摘要），点开可看明细，
+     「回到这一刻」恢复：先把当前状态自动记一张（可反悔），再把
+     快照写回 gt*（快照里没有的键同步清掉，只限快照口径内的键），
+     然后按 b46 同款 apply→reload 一次生效。
+   - window.__b53 = { open, close, count, recordNow, state }，
+     为阶段七命令注册表预留深链句柄。
+   保护接口一概不碰; 语音链路不碰; 文案避开「分享」二字。 */
+(function () {
+  'use strict';
+  if (window.__b53) return;
+  var LS = null;
+  try { LS = window.localStorage; } catch (e) {}
+  if (!LS) return;
+  var PROTO = (window.Storage && window.Storage.prototype) || null;
+  if (!PROTO || typeof PROTO.setItem !== 'function') return;
+  var pSet = PROTO.setItem, pRemove = PROTO.removeItem, pGet = PROTO.getItem;
+  function oGet(k) { return pGet.call(LS, k); }
+  function oSet(k, v) { return pSet.call(LS, k, v); }
+  function oRemove(k) { return pRemove.call(LS, k); }
+  function $(id) { return document.getElementById(id); }
+  function ce(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function toast53(msg, ms) {
+    try {
+      if (typeof window.showToast === 'function') { window.showToast(msg, ms || 3000); return; }
+      var t = $('toast');
+      if (t) { t.textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, ms || 3000); }
+    } catch (e) {}
+  }
+
+  /* ---------- 快照口径（collectAll 口径，本机键对齐 b46 DENY） ---------- */
+  var DENY = {
+    gtSyncMeta: 1, gtSyncState: 1,
+    gtUiPanelPos: 1, gtGuiDock: 1, gtGuiDockPos: 1, gtFxVerMute: 1, gtB45NebulaOff: 1,
+    gtPl2Resume: 1, gtOrbitShowBackup: 1, gtWorkOriginal: 1
+  };
+  function isSnapKey(k) { return typeof k === 'string' && k.indexOf('gt') === 0 && !DENY[k] && k.indexOf('gtAi') !== 0; }
+  function gather() {
+    var keys = [];
+    try { for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (isSnapKey(k)) keys.push(k); } } catch (e) {}
+    keys.sort();
+    var d = {};
+    for (var j = 0; j < keys.length; j++) { var v = oGet(keys[j]); if (v !== null) d[keys[j]] = v; }
+    return d;
+  }
+  function hashOf(d) {
+    var s = JSON.stringify(d), h = 0;
+    for (var i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+    return s.length + ':' + h;
+  }
+
+  /* ---------- 摘要 ---------- */
+  var SHAPES = { tree: '圣诞树', rose: '玫瑰', heart: '爱心', cake: '蛋糕', galaxy: '星盘', butterfly: '蝴蝶', atom: '原子', sakura: '樱花', peony: '牡丹', taiji: '太极', lotus: '莲花', photo: '照片' };
+  var MODES = { particle: '粒子', face: '面', surf: '面', both: '结合' };
+  function summarize(d) {
+    var p = [];
+    var m = MODES[d.gtSysMode || '']; if (m) p.push(m);
+    var sh = SHAPES[d.gtShape || '']; if (sh) p.push(sh);
+    try {
+      var st = window.__gtSurf && __gtSurf.state && __gtSurf.state();
+      if (st && st.dust != null && (d.gtSysMode === 'both' || d.gtSysMode === 'face' || d.gtSysMode === 'surf')) p.push('星尘' + Math.round(st.dust));
+    } catch (e) {}
+    return p.join('·');
+  }
+
+  /* ---------- 存储（环形＋字节预算） ---------- */
+  var SKEY = 'b53Shots', MAXN = 20, MAXBYTES = 900000, MINN = 6;
+  function load() {
+    try { var a = JSON.parse(oGet(SKEY) || '[]'); return Array.isArray(a) ? a : []; }
+    catch (e) { return []; }
+  }
+  function save(a) {
+    for (;;) {
+      try { oSet(SKEY, JSON.stringify(a)); return true; }
+      catch (e) {
+        if (a.length <= 1) { try { oSet(SKEY, '[]'); } catch (e2) {} return false; }
+        a.splice(0, Math.max(1, a.length >> 1));
+      }
+    }
+  }
+  function trim(a) {
+    while (a.length > MINN && (a.length > MAXN || JSON.stringify(a).length > MAXBYTES)) a.shift();
+  }
+
+  /* ---------- 记录 ---------- */
+  var lastHash = null, timer = null, applying = false;
+  (function () { var a = load(); if (a.length) lastHash = a[a.length - 1].h; })();
+  function record(tag) {
+    if (applying) return false;
+    var d = gather(), h = hashOf(d);
+    var a = load();
+    if (a.length && a[a.length - 1].h === h) { lastHash = h; return false; }
+    if (h === lastHash && a.length) return false;
+    if (!a.length && !tag) tag = 'boot'; /* 有史第一张就是开机这张 */
+    a.push({ t: Date.now(), tag: tag || '', s: summarize(d), h: h, d: d });
+    trim(a); save(a); lastHash = h;
+    updCounts();
+    return true;
+  }
+  function poke() {
+    if (applying) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { timer = null; record(''); }, 3000);
+  }
+  if (!PROTO.__b53w) {
+    var _set = PROTO.setItem, _rem = PROTO.removeItem;
+    PROTO.setItem = function (k, v) { var r = _set.apply(this, arguments); try { if (this === LS && isSnapKey(k)) poke(); } catch (e) {} return r; };
+    PROTO.removeItem = function (k) { var r = _rem.apply(this, arguments); try { if (this === LS && isSnapKey(k)) poke(); } catch (e) {} return r; };
+    PROTO.__b53w = 1;
+  }
+  /* 兜底巡查：直接赋值类写入绕不过原型包裹时，15 秒对一次账 */
+  setInterval(function () {
+    if (applying || timer) return;
+    try { if (hashOf(gather()) !== lastHash) record(''); } catch (e) {}
+  }, 15000);
+
+  /* ---------- 时间轴面板 ---------- */
+  var panel = null, listEl = null, openIdx = -1;
+  function fmtT(t) {
+    var d = new Date(t), now = new Date();
+    var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    if (d.toDateString() === now.toDateString()) return '今天 ' + hm;
+    if (d.toDateString() === new Date(now.getTime() - 86400000).toDateString()) return '昨天 ' + hm;
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
+  }
+  function buildPanel() {
+    panel = ce('div'); panel.id = 'b53Panel';
+    var card = ce('div', 'b53-card');
+    var h = ce('div', 'b53-h');
+    h.appendChild(ce('span', 'b53-t', '🕘 刚才的样子'));
+    var x = ce('button', 'b53-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', '关闭');
+    x.addEventListener('click', closePanel);
+    h.appendChild(x);
+    card.appendChild(h);
+    card.appendChild(ce('div', 'b53-note', '软件会自动记住你最近的样子，只存在这台设备上。点任意一条，再点「回到这一刻」就能回去；恢复前会先把现在的样子也记下，随时能反悔。你的作品存档不受影响。'));
+    listEl = ce('div', 'b53-list');
+    card.appendChild(listEl);
+    panel.appendChild(card);
+    panel.addEventListener('click', function (e) { if (e.target === panel) closePanel(); });
+    document.body.appendChild(panel);
+  }
+  function renderList() {
+    var a = load();
+    listEl.innerHTML = '';
+    if (!a.length) { listEl.appendChild(ce('div', 'b53-empty', '还没有留影。你随便调一调样子，过几秒这里就会出现第一条。')); return; }
+    for (var i = a.length - 1; i >= 0; i--) (function (shot, idx) {
+      var row = ce('div', 'b53-row' + (idx === openIdx ? ' open' : ''));
+      var head = ce('button', 'b53-row-h'); head.type = 'button';
+      var tag = shot.tag === 'boot' ? '<span class="b53-tag">开机时</span>' : (shot.tag === 'pre' ? '<span class="b53-tag">恢复前</span>' : '');
+      head.innerHTML = '<span class="b53-time">' + fmtT(shot.t) + '</span>' + tag + '<span class="b53-sum">' + (shot.s ? shot.s : '舞台状态') + '</span>';
+      head.addEventListener('click', function () { openIdx = (openIdx === idx) ? -1 : idx; renderList(); });
+      row.appendChild(head);
+      if (idx === openIdx) {
+        var det = ce('div', 'b53-det');
+        var kb = (JSON.stringify(shot.d).length / 1024).toFixed(1);
+        det.appendChild(ce('div', 'b53-det-t', '这一刻共 ' + Object.keys(shot.d).length + ' 项设置 · 约 ' + kb + ' KB'));
+        var rb = ce('button', 'b53-back', '回到这一刻'); rb.type = 'button';
+        rb.addEventListener('click', function () { restore(shot); });
+        det.appendChild(rb);
+        row.appendChild(det);
+      }
+      listEl.appendChild(row);
+    })(a[i], i);
+  }
+  function openPanel() {
+    if (!panel) buildPanel();
+    openIdx = -1;
+    renderList();
+    panel.classList.add('open');
+  }
+  function closePanel() { if (panel) panel.classList.remove('open'); }
+
+  /* ---------- 恢复 ---------- */
+  function restore(shot) {
+    record('pre'); /* 先把当前样子记下，可反悔 */
+    applying = true;
+    try {
+      var cur = gather();
+      Object.keys(cur).forEach(function (k) { if (!(k in shot.d)) oRemove(k); });
+      Object.keys(shot.d).forEach(function (k) { oSet(k, shot.d[k]); });
+    } catch (e) {}
+    try { oSet('b53Back', JSON.stringify({ t: shot.t, s: shot.s })); } catch (e) {} /* 回执旗用本机键：sessionStorage 在部分 WebView 里是黑洞 */
+    toast53('正在回到那一刻…', 1500);
+    setTimeout(function () { try { location.reload(); } catch (e) {} }, 400);
+  }
+
+  /* ---------- 入口注入 ---------- */
+  function updCounts() {
+    var n = load().length;
+    var e1 = $('b53EntryN'); if (e1) e1.textContent = n ? n + ' 张' : '';
+    var e2 = $('b53MoreN'); if (e2) e2.textContent = n ? n + '' : '';
+  }
+  function injectStack() {
+    var list = document.querySelector('#b48Stack .b48-wall-b');
+    if (!list || $('b53Entry')) return;
+    var b = ce('button', 'b48-item'); b.type = 'button'; b.id = 'b53Entry';
+    b.innerHTML = '<span class="b48-ic">🕘</span><span class="b48-lb">刚才的样子</span><span class="b48-st" id="b53EntryN"></span>';
+    b.addEventListener('click', openPanel);
+    list.appendChild(b);
+    updCounts();
+  }
+  function injectMore() {
+    var grid = document.querySelector('#b52Sheet .b52-more-grid');
+    if (!grid || $('b53More')) return;
+    var b = ce('button', 'b52-more'); b.type = 'button'; b.id = 'b53More';
+    b.innerHTML = '<span class="b52-mi">🕘</span><span>刚才的样子</span><span class="b53-more-n" id="b53MoreN"></span>';
+    b.addEventListener('click', function () {
+      var x = $('b52SheetX'); if (x) x.click();
+      setTimeout(openPanel, 60);
+    });
+    grid.appendChild(b);
+    updCounts();
+  }
+  setInterval(function () { injectStack(); injectMore(); }, 2500);
+
+  /* ---------- 对外句柄（阶段七命令注册表预留） ---------- */
+  var B53 = {
+    version: 'batch53-shots',
+    open: openPanel,
+    close: closePanel,
+    count: function () { return load().length; },
+    recordNow: function () { return record('manual'); },
+    state: function () { var a = load(); return { version: B53.version, count: a.length, lastHash: lastHash, panelOpen: !!(panel && panel.classList.contains('open')) }; }
+  };
+  window.__b53 = B53;
+
+  /* ---------- 开机：恢复回执＋开机留影 ---------- */
+  var tries = 0;
+  var iv = setInterval(function () {
+    tries++;
+    if (window.__gtReady === true || tries > 120) {
+      clearInterval(iv);
+      injectStack(); injectMore();
+      var back = null;
+      try { back = JSON.parse(oGet('b53Back') || 'null'); oRemove('b53Back'); } catch (e) {}
+      setTimeout(function () {
+        if (back) {
+          lastHash = hashOf(gather()); /* 已恢复的状态就在列表里，不重复记 */
+          toast53('已回到 ' + fmtT(back.t) + ' 的样子' + (back.s ? '（' + back.s + '）' : ''), 4200);
+        } else {
+          record('boot');
+          /* 慢热环境下定时器可能迟到：列表还空着就重试几次 */
+          var bn = 0;
+          var biv = setInterval(function () {
+            bn++;
+            if (load().length || bn > 3) { clearInterval(biv); return; }
+            record('boot');
+          }, 4000);
+        }
+      }, 2500);
+    }
+  }, 500);
+})();
+
+</script>
 </body>
 </html>
