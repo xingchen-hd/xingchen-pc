@@ -51752,6 +51752,11 @@ html.b48-perf #b48Perf{display:flex}
 #b48PerfGes{display:none;height:32px;padding:0 13px;border-radius:16px;background:rgba(10,12,24,.55);color:#dbe2ff;font-size:13px;align-items:center}
 #b48PerfGes.on{display:flex}
 @media (max-width:760px){#b48Search{max-width:none}.b48-wall{bottom:120px}}
+/* b62: 居中页（#panel）尺寸三件——与两墙同一组件，状态存 b48Walls 的 p* 键 */
+#uiPanelGrip .b48-hb{display:flex;gap:4px;margin-left:auto;align-items:center}
+#uiPanelGrip .b48-hb button{width:26px;height:24px;border-radius:7px;border:1px solid rgba(120,140,255,.3);background:rgba(255,255,255,.06);color:#cfd7ff;font-size:12px;cursor:pointer;line-height:1}
+#panel .b48-drag{left:0;top:0}
+@media (min-width:761px){#panel.b62-sized{width:var(--b62pw) !important}}
 
 </style>
 <script id="b48Script">
@@ -51795,7 +51800,7 @@ html.b48-perf #b48Perf{display:flex}
   function modeBtn(m) { return document.querySelector('.b21-mode[data-mode="' + m + '"]'); }
 
   /* ---------------- walls state (device-local, non-gt) ---------------- */
-  var W = { sw: 208, iw: 264, sRail: false, iRail: false, sMax: false, iMax: false };
+  var W = { sw: 208, iw: 264, sRail: false, iRail: false, sMax: false, iMax: false, pw: 0, pRail: false, pMax: false };
   try { var saved = JSON.parse(lsGet('b48Walls') || 'null'); if (saved) for (var k in W) if (typeof saved[k] === typeof W[k]) W[k] = saved[k]; } catch (e) {}
   function saveW() { lsSet('b48Walls', JSON.stringify(W)); }
 
@@ -51991,6 +51996,33 @@ html.b48-perf #b48Perf{display:flex}
     if (stackEl) stackEl.querySelector('.b48-hb-max').textContent = W.sMax ? '还原' : '大';
     if (inspEl) inspEl.querySelector('.b48-hb-max').textContent = W.iMax ? '还原' : '大';
   }
+  /* -------- center page (#panel) size trio (b62: same component, hosted on the panel grip;
+     grip dblclick stays b21's drawer-height reset, so the trio here is buttons + left-edge drag) -------- */
+  function applyPanelSize() {
+    var p = $('panel'); if (!p) return;
+    var on = !!(W.pRail || W.pMax || W.pw > 0);
+    p.classList.toggle('b62-sized', on);
+    if (W.pRail) p.style.setProperty('--b62pw', '320px');
+    else if (W.pMax) p.style.setProperty('--b62pw', Math.min(Math.round(window.innerWidth * 0.96), 980) + 'px');
+    else if (W.pw > 0) p.style.setProperty('--b62pw', W.pw + 'px');
+    var mb = p.querySelector('.b48-hb .b48-hb-max');
+    if (mb) mb.textContent = W.pMax ? '还原' : '大';
+  }
+  function buildPanelSize() {
+    var p = $('panel'), grip = $('uiPanelGrip');
+    if (!p || !grip || grip.querySelector('.b48-hb')) return;
+    if (!window.matchMedia || !window.matchMedia('(min-width:761px)').matches) return; /* phone: page stays full width, no drag edge */
+    var hb = ce('div', 'b48-hb');
+    var bRail = ce('button', null, '—'); bRail.type = 'button'; bRail.title = '收窄/展开';
+    bRail.addEventListener('click', function () { W.pRail = !W.pRail; if (W.pRail) W.pMax = false; saveW(); applyPanelSize(); });
+    hb.appendChild(bRail);
+    var bMax = ce('button', 'b48-hb-max', '大'); bMax.type = 'button'; bMax.title = '最大化/还原';
+    bMax.addEventListener('click', function () { W.pMax = !W.pMax; if (W.pMax) W.pRail = false; saveW(); applyPanelSize(); });
+    hb.appendChild(bMax);
+    grip.appendChild(hb);
+    dragHandle(p, 'p', 'right', function () { applyPanelSize(); }, 300, 980);
+    applyPanelSize();
+  }
   function wallHead(title, wkey) {
     var h = ce('div', 'b48-wall-h');
     h.appendChild(ce('span', 'b48-wall-t', title));
@@ -52005,7 +52037,7 @@ html.b48-perf #b48Perf{display:flex}
     h.addEventListener('dblclick', function (e) { if (e.target.tagName !== 'BUTTON') { W[wkey + 'Max'] = !W[wkey + 'Max']; if (W[wkey + 'Max']) W[wkey + 'Rail'] = false; saveW(); applyWalls(); } });
     return h;
   }
-  function dragHandle(el, wkey, side) {
+  function dragHandle(el, wkey, side, applyFn, lo, hi) {
     var d = ce('div', 'b48-drag');
     d.addEventListener('pointerdown', function (e) {
       if (W[wkey + 'Rail'] || W[wkey + 'Max']) return;
@@ -52013,8 +52045,9 @@ html.b48-perf #b48Perf{display:flex}
       var startX = e.clientX, startW = el.offsetWidth;
       function mv(ev) {
         var dx = side === 'left' ? (ev.clientX - startX) : (startX - ev.clientX);
-        var nw = clamp(startW + dx, 140, 560);
-        W[wkey + 'w'] = nw; el.style.width = nw + 'px';
+        var nw = clamp(startW + dx, lo || 140, hi || 560);
+        W[wkey + 'w'] = nw;
+        if (applyFn) applyFn(nw); else el.style.width = nw + 'px';
       }
       function up() {
         document.removeEventListener('pointermove', mv);
@@ -52150,10 +52183,11 @@ html.b48-perf #b48Perf{display:flex}
   function initB48() {
     if (B48.built) return;
     B48.built = true;
-    buildTop(); buildWalls(); buildClear(); buildPerf();
+    buildTop(); buildWalls(); buildClear(); buildPerf(); buildPanelSize();
     B48.state = function () {
       return {
         version: B48.version, sel: B48.sel, walls: W,
+        panelSize: { w: W.pw, rail: W.pRail, max: W.pMax },
         perf: { on: B48.perf.on, ges: B48.perf.ges, rec: B48.perf.rec },
         lastHl: B48.lastHl ? (B48.lastHl.id || B48.lastHl.className || B48.lastHl.tagName) : null,
         lastClear: B48.lastClear || null,
@@ -56907,5 +56941,17 @@ html.b48-perf #b49Play{display:none !important}
 })();
 
 </script>
+
+<style id="b62Style">
+/* batch62 · 收尾修复批
+   第 1 项（页面滑不到底）：根因——.p-actionbar 是 flex:none 的固定页脚，历代层把
+   手势扩展/双手手势/手势调校/切换防误触等整段陆续塞进 #slimRow，页脚涨到约 700px；
+   超出面板可用高度的尾部被 #panel 的 overflow:hidden 直接裁掉，而页脚不在
+   .p-scroll 滚动区里，任何滚动都够不着它的尾部（防误触保持时长滑杆就在尾部）。
+   修法：页脚自身限高并可滚（b41 滚动接管会就近找到它驱动；原生滚轮/触摸同样生效），
+   同时 .p-scroll 不再被页脚压成 0 高。第 2 项（居中页尺寸三件）的 JS/CSS 在 b48 层。 */
+#panel .p-actionbar{max-height:calc(100% - 270px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+
+</style>
 </body>
 </html>
