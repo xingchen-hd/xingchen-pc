@@ -54724,5 +54724,647 @@ html.b48-perf #b49Play{display:none !important}
 })();
 
 </script>
+
+<style id="b55Style">
+/* ===== batch55 （命令注册表＋搜索） styles — b55 prefix only ===== */
+.b55-hl{outline:2px solid #ffd76a!important;outline-offset:2px;border-radius:10px;box-shadow:0 0 0 4px rgba(255,215,106,.35),0 0 18px rgba(255,215,106,.5)!important;transition:box-shadow .3s}
+#b55Drop{position:fixed;z-index:99990;display:none;max-height:46vh;overflow-y:auto;background:rgba(16,20,38,.97);border:1px solid rgba(255,215,106,.45);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.55);padding:6px}
+#b55Drop.open{display:block}
+.b55-hit{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.07);padding:9px 10px;cursor:pointer;color:#eef2ff;font-family:inherit}
+.b55-hit:last-child{border-bottom:none}
+.b55-hit:active,.b55-hit:hover{background:rgba(255,215,106,.12);border-radius:10px}
+.b55-hn{font-size:15px;font-weight:700;color:#ffe9b8}
+.b55-hw{font-size:12px;color:#9fb0d8;line-height:1.45}
+.b55-none{display:block;width:100%;text-align:left;background:transparent;border:none;padding:11px 10px;cursor:pointer;color:#ffb3a0;font-size:13.5px;line-height:1.55;font-family:inherit}
+#b55MSearch{position:fixed;inset:0;z-index:99995;display:none;background:rgba(5,8,18,.72)}
+#b55MSearch.open{display:block}
+.b55-m-card{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));max-height:78vh;display:flex;flex-direction:column;background:rgba(16,20,38,.98);border:1px solid rgba(255,215,106,.45);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.6);padding:10px}
+.b55-m-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.b55-m-t{font-size:16px;font-weight:700;color:#ffe9b8}
+.b55-m-x{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:9px;min-width:38px;min-height:38px;font-size:15px;cursor:pointer}
+.b55-m-inp{width:100%;box-sizing:border-box;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;padding:0 12px;font-size:16px;outline:none;font-family:inherit}
+.b55-m-list{overflow-y:auto;margin-top:6px}
+.b55-m-note{font-size:12.5px;color:#9fb0d8;padding:6px 10px 2px}
+.b55-m-list .b55-hit{padding:11px 10px}
+.b55-m-list .b55-hn{font-size:16px}
+
+</style>
+<script id="b55Script">
+/* ================= batch55 · 命令注册表＋搜索上线＋小星带路改道 =================
+   Add-on layer only: main script and batches 1-54 untouched; stripping
+   this layer returns the b54 build byte-identical.
+
+   What this layer builds（决策版 2.12 / 阶段七）:
+   - window.__b55 命令注册表：B 表可深链条目逐项登记（正式名＋用户
+     口语别名＋一句话位置＋深链路由）。顶栏搜索、手机搜索、小星带路
+     共用这一份，终结「功能太多连自己都找不到」。
+   - 顶栏搜索上线：接管 b48 的 #b48Search（捕获阶段拦下它原先的
+     占位回执监听，不动 b48 本体），输入即出下拉结果，点结果走注册
+     表路由深链直达并高亮真实控件；没找到给明话回执并建议问小星。
+   - 手机端：b52「更多」sheet 里加「🔍 找功能」行，打开同注册表的
+     搜索浮层，结果点击同一套路由。
+   - 小星带路改道：实查结论——__b6.ask 的导航只认 KB 条目的
+     p/t/b6nav（面板页与元素 id），够不到设置六分、元素栈路由与
+     __b53/__b38 这类层句柄；GTKB.all 可追加（b30 有先例）。本层
+     双管齐下：①包装 __b6.ask——问路先查注册表，强命中（名/别名
+     精确或名字子串）就走注册表深链＋高亮并回填 __b6.lastGuide，
+     未命中原样交回 KB 带路；②给 GTKB 追加 5 条新架构条目
+     （刚才的样子/融合工作台/双手融合/设置中心/找功能），带路页
+     本体也能找到它们。语音链路（ASR/TTS/中转）一行不碰。
+   - toggleRecord 只读暴露补丁用户未批准：录制一律真实 click
+     #btnRecord 桥接，本层不碰主脚本。
+   保护接口一概不碰；gt* 键不改名不删（本层不写任何存储键）；
+   文案避开 fen-xiang 二字（结果行是按钮，带那两个字会被旧捕获层吞掉点击）。 */
+(function () {
+  'use strict';
+  if (window.__b55) return;
+  function $(id) { return document.getElementById(id); }
+  function ce(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function toast55(msg, ms) {
+    try {
+      if (typeof window.showToast === 'function') { window.showToast(msg, ms || 3000); return; }
+      var t = $('toast');
+      if (t) { t.textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, ms || 3000); }
+    } catch (e) {}
+  }
+  function after(ms, fn) { setTimeout(fn, ms); }
+  function clickEl(el) { if (!el) return false; try { el.click(); return true; } catch (e) { return false; } }
+  function trulyVisible(el) {
+    if (!el) return false;
+    var n = el;
+    while (n && n !== document.body) { if (getComputedStyle(n).display === 'none') return false; n = n.parentElement; }
+    return el.offsetHeight > 0;
+  }
+  function poll(fn, timeout, cb, step) {
+    var t0 = Date.now();
+    (function chk() {
+      var r = false;
+      try { r = fn(); } catch (e) {}
+      if (r) { cb(r); return; }
+      if (Date.now() - t0 > timeout) { cb(null); return; }
+      setTimeout(chk, step || 200);
+    })();
+  }
+  var lastHl = null;
+  function highlight(el) {
+    if (lastHl) lastHl.classList.remove('b55-hl');
+    lastHl = el || null;
+    if (!el) return;
+    try { el.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+    el.classList.add('b55-hl');
+    setTimeout(function () { el.classList.remove('b55-hl'); if (lastHl === el) lastHl = null; }, 3000);
+  }
+  function narrow() { try { return window.matchMedia('(max-width: 760px)').matches; } catch (e) { return false; } }
+
+  /* ---------------- routing primitives (real clicks / public handles only) ---------------- */
+  function selRoute(id) {
+    if (narrow() && window.__b49 && __b49.openSheet && (id === 'shape' || id === 'photo' || id === 'music' || id === 'fx')) { __b49.openSheet(id); return; }
+    if (window.__b48 && __b48.select) __b48.select(id);
+    else toast55('面板还没就绪，稍等一下再试', 2600);
+  }
+  function findHint(page, hint) {
+    if (!page || !hint) return null;
+    var els = page.querySelectorAll('button, label, span, div, input, select');
+    var best = null, bestLen = 1e9;
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.children.length > 3) continue;
+      var t = (e.tagName === 'INPUT' || e.tagName === 'SELECT') ? (e.getAttribute('placeholder') || '') : (e.textContent || '');
+      t = t.replace(/\s+/g, '');
+      if (t && t.indexOf(hint) >= 0 && t.length < bestLen && trulyVisible(e)) { best = e; bestLen = t.length; }
+    }
+    return best;
+  }
+  function grpRoute(elId, pageId, hint) {
+    selRoute(elId);
+    poll(function () { var pg = $(pageId); return (pg && trulyVisible(pg)) ? pg : null; }, 6000, function (pg) {
+      if (!pg) return;
+      after(500, function () { highlight(findHint(pg, hint) || pg); });
+    });
+  }
+  function tileByText(txt, avoid) {
+    var tiles = document.querySelectorAll('#pgHome .pg-tile');
+    var loose = null;
+    for (var i = 0; i < tiles.length; i++) {
+      var t = tiles[i].textContent || '';
+      if (t.indexOf(txt) < 0) continue;
+      if (avoid && t.indexOf(avoid) >= 0) { if (!loose) loose = tiles[i]; continue; }
+      return tiles[i];
+    }
+    return loose;
+  }
+  function tileRoute(txt, avoid, pageId, targetId, fallback) {
+    var tile = tileByText(txt, avoid);
+    if (!tile) { if (fallback) fallback(); return; }
+    clickEl(tile);
+    poll(function () { var pg = $(pageId); return (pg && trulyVisible(pg)) ? pg : null; }, 5000, function (pg) {
+      if (!pg) { clickEl(tile); poll(function () { var p2 = $(pageId); return (p2 && trulyVisible(p2)) ? p2 : null; }, 4000, function (p3) { land(p3); }); return; }
+      land(pg);
+    });
+    function land(pg) {
+      if (!pg) { if (fallback) fallback(); return; }
+      after(350, function () { highlight(targetId ? ($(targetId) || pg) : pg); });
+    }
+  }
+  function setRoute(pg, rowName) {
+    if (!(window.__b54 && __b54.goto)) { toast55('设置还没就绪，稍等一下再试', 2600); return; }
+    __b54.goto(pg);
+    if (!rowName) { after(500, function () { highlight(document.querySelector('#b54Set .b54-sync') || document.querySelector('#b54Set .b54-row')); }); return; }
+    poll(function () {
+      var rows = document.querySelectorAll('#b54Set .b54-row');
+      for (var i = 0; i < rows.length; i++) {
+        var rn = rows[i].querySelector('.b54-rn');
+        if (rn && rn.textContent === rowName) return rows[i];
+      }
+      return null;
+    }, 4000, function (row) {
+      if (row) clickEl(row); /* b54's own row landing takes it from here (real control + b54 highlight) */
+      else toast55('设置页打开了，那一行没找到，翻一下这一页', 3000);
+    });
+  }
+  function openStar() {
+    var t = $('b30TrayBtn'); if (t) { t.click(); return; }
+    var btns = document.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) { if ((btns[i].textContent || '').trim() === '小星') { btns[i].click(); return; } }
+    var sb = $('b24SummonBtn'); if (sb) sb.click();
+  }
+  var FN = {
+    star: openStar,
+    guide: function () { if (window.__b6 && __b6.openGuide) __b6.openGuide(); else toast55('带路页还没就绪', 2400); },
+    advisor: function () { if (window.__b3 && __b3.openAdvisor) __b3.openAdvisor(); else tileRoute('AI 参谋', '', 'b3pg-adv', null, null); },
+    operator: function () { if (window.__b4 && __b4.openOperator) __b4.openOperator(); else tileRoute('AI 操作员', '', 'b4pg-op', null, null); },
+    voicePg: function () { if (window.__b5 && __b5.openVoice) __b5.openVoice(); else setRoute('voice', '离线耳朵'); },
+    chat: function () { if (window.__b14 && __b14.openChat) __b14.openChat(); else FN.voicePg(); },
+    cards: function () { if (window.__b38 && __b38.openCards) __b38.openCards(); else tileRoute('生日卡包', '', 'b2pg-mine', null, null); },
+    shots: function () { if (window.__b53 && __b53.open) __b53.open(); else toast55('留影还没就绪，稍等几秒再试', 2600); },
+    clear: function () { if (window.__b48 && __b48.clearAll) __b48.clearAll(); },
+    tray: function () {
+      try { if (window.__b40 && __b40.state && !__b40.state().barOpen && __b40.toggle) { __b40.toggle(); return; } } catch (e) {}
+      var sb = $('b24SummonBtn'); if (sb) sb.click();
+    },
+    pick: function () { var b = $('uiPickFab') || $('b21BtnPick'); if (b) { highlight(b); clickEl(b); } else toast55('点选编辑钮没找到', 2600); },
+    mine: function () { tileRoute('我的', '', 'b2pg-mine', null, function () { setRoute('data', '我的作品'); }); },
+    fuseDual: function () { tileRoute('融合组合', '', 'b2pg-fuse', 'b50DualBtn', null); },
+    fuseRec: function () { tileRoute('融合组合', '', 'b2pg-fuse', 'b50RecBtn', null); },
+    fuseSec: function () { tileRoute('融合组合', '', 'b2pg-fuse', 'b50Sec', null); },
+    tex: function () { tileRoute('面质感', '', 'pgSfTex', null, function () { selRoute('shape'); }); },
+    photoUp: function () {
+      if (narrow() && window.__b49 && __b49.openSheet) { __b49.openSheet('photo'); return; }
+      selRoute('photo');
+    },
+    tune: function () {
+      if (window.__b52 && __b52.setMode) __b52.setMode('tune');
+      else toast55('手机工具栏只在手机版有', 2600);
+    },
+    /* 流畅模式的真钮是召唤条里的 #b26SmoothBtn（b26 层）；设置六分那一行
+       落的 #b2SmoothBtn 在已被 CSS 永久藏起的 #b2Util 里，是 b54 的旧落点，
+       本层注册表改道真钮：条没开就点真实小球叫出来，再高亮真钮。 */
+    smooth: function () {
+      var b = $('b26SmoothBtn');
+      if (b && trulyVisible(b)) { highlight(b); return; }
+      var sb = $('b24SummonBtn');
+      if (sb) clickEl(sb);
+      poll(function () { var x = $('b26SmoothBtn'); return (x && trulyVisible(x)) ? x : null; }, 5000, function (x) {
+        if (x) highlight(x);
+        else toast55('流畅模式钮在右下角小球叫出的召唤条里', 3000);
+      });
+    }
+  };
+  function runRoute(spec) {
+    if (!spec) return;
+    var k = spec[0];
+    if (k === 'S') selRoute(spec[1]);
+    else if (k === 'G') grpRoute(spec[1], spec[2], spec[3]);
+    else if (k === 'T') tileRoute(spec[1], spec[2], spec[3], spec[4], null);
+    else if (k === 'P') setRoute(spec[1], null);
+    else if (k === 'R') setRoute(spec[1], spec[2]);
+    else if (k === 'C') { var el = $(spec[1]); if (el) { highlight(el); clickEl(el); } }
+    else if (k === 'F') { var f = FN[spec[1]]; if (f) f(); }
+  }
+
+  /* ---------------- the registry ----------------
+     E(name, aliases|-joined, where, routeSpec, [B-table numbers]) */
+  function E(n, a, w, go, b) { return { n: n, a: a, w: w, go: go, b: b || null }; }
+  var REG = [
+    /* 造型（B 1-17, 45-49, 54, 56, 59-69） */
+    E('圣诞树', '树|圣诞|树形', '造型页第一张卡，点开造型就能换', ['S', 'shape'], [1]),
+    E('玫瑰', '玫瑰花|红玫瑰', '造型页的造型卡', ['S', 'shape'], [2]),
+    E('爱心', '心形|爱心形', '造型页的造型卡', ['S', 'shape'], [3]),
+    E('蛋糕', '生日蛋糕|蛋糕造型', '造型页的造型卡', ['S', 'shape'], [4]),
+    E('银河', '星盘|银河系|螺旋', '造型页的造型卡', ['S', 'shape'], [5]),
+    E('蝴蝶', '蝶|蝴蝶飞', '造型页的造型卡', ['S', 'shape'], [6]),
+    E('原子', '原子轨道|电子轨道', '造型页的造型卡', ['S', 'shape'], [7]),
+    E('樱花', '樱花树|樱', '造型页的造型卡', ['S', 'shape'], [8]),
+    E('牡丹', '牡丹花|富贵花', '造型页的造型卡', ['S', 'shape'], [9]),
+    E('太极', '太极罗盘|阴阳|罗盘', '造型页的造型卡', ['S', 'shape'], [10]),
+    E('莲花', '荷花|莲', '造型页的造型卡', ['S', 'shape'], [11]),
+    E('照片造型', '用照片做造型|照片成形造型', '造型页最后一张卡', ['S', 'shape'], [12]),
+    E('高密蛋糕', '12万点|高密|蛋糕12万点', '造型页的高密行，显名标着点数', ['S', 'shape'], [13]),
+    E('红玫瑰凤凰', '凤凰', '造型页的专属行', ['S', 'shape'], [14]),
+    E('AI生成新造型', '生成造型|AI造形|造新造型|生成新造型', '造型扩展页：说一句话或给张图，生成新造型', ['T', '造型扩展', '', 'b7pg-expand', null], [15]),
+    E('造型', '换造型|造型库|形状|换形状', '元素栈第一条，点造型卡即换', ['S', 'shape'], [16]),
+    E('三系统切换', '粒子面结合|面系统|结合模式|系统切换|切换系统', '造型页顶上的模式段：粒子 / 面 / 结合', ['G', 'shape', 'b22pg-shape', '结合'], [17]),
+    E('写字', '写字成形|文字成形|粒子名字|名字成形|题字|写名字', '文字页：输名字，粒子自动拼成字', ['T', '文字', '', 'pg-text', 'nameInput'], [18]),
+    E('名字大小', '字大小|名字调大|字太小|名字缩放', '文字页的名字大小滑杆', ['T', '文字', '', 'pg-text', 'nameSize'], [19]),
+    E('名字样式', '字的样子|烟花字|环绕字|字的位置', '文字页：上方 / 环绕 / 漫天 / 烟花四种', ['T', '文字', '', 'pg-text', null], [20]),
+    E('字体库', '字体|换字体|字型|选字体', '文字页的字体直选行，13 款', ['T', '文字', '', 'pg-text', null], [21]),
+    E('英文字体', '英文字|英文字体', '文字页字体行里的英文区', ['T', '文字', '', 'pg-text', null], [22]),
+    E('导入字体', '字体文件|导入字|加字体', '素材页里选字体文件导入', ['T', '素材', '', 'pg-import', null], [23]),
+    E('质感库', '质感|材质库', '造型页的质感组', ['G', 'shape', 'b22pg-shape', '质感'], [62]),
+    E('面质感', '面材质|材质球|面效果', '面系统首页的材质球，18 种', ['F', 'tex'], [67]),
+    E('渲染调节', '渲染|点大小|点亮度', '造型页质感组里的渲染调节', ['G', 'shape', 'b22pg-shape', '渲染'], [68]),
+    E('一键3D渲染', '3D渲染|立体渲染', '造型页质感组里', ['G', 'shape', 'b22pg-shape', '渲染'], [54]),
+    E('特性系统', '特性', '造型页质感组里', ['G', 'shape', 'b22pg-shape', '特性'], [59]),
+    E('配色库', '配色|色卡|预设颜色|换配色', '造型页颜色组第一行色卡', ['G', 'shape', 'b22pg-shape', '原版蓝白'], [63]),
+    E('调色', '挑色|部件调色|颜色|调颜色|换颜色', '造型页的颜色组：配色、部件、渐变都在这', ['G', 'shape', 'b22pg-shape', '原版蓝白'], [64]),
+    E('分层调色', '分层颜色|上下颜色|分层', '造型页颜色组里', ['G', 'shape', 'b22pg-shape', '分层'], [65]),
+    E('主体渐变', '渐变|渐变色|渐变调色', '造型页颜色组里', ['G', 'shape', 'b22pg-shape', '渐变'], [66]),
+    E('星盘调色', '星盘颜色|太极调色|银河调色', '星盘 / 太极造型时，颜色组里出现', ['G', 'shape', 'b22pg-shape', '星盘'], [69]),
+    E('开场', '开场动画|入场|开场方式|出场动画', '造型页动态组，35 种，行尾能重演', ['G', 'shape', 'b22pg-shape', '开场'], [45]),
+    E('副开场', '第二开场|副开场', '造型页动态组里', ['G', 'shape', 'b22pg-shape', '开场'], [46]),
+    E('活流', '流动|活流模式|点流动|流动效果', '造型页动态组：点活起来流动', ['G', 'shape', 'b22pg-shape', '活流'], [48]),
+    E('律动', '主体律动|跳动|律动感', '造型页动态组', ['G', 'shape', 'b22pg-shape', '律动'], [56]),
+    E('活流方向', '流动方向|流向', '造型页动态组里', ['G', 'shape', 'b22pg-shape', '活流'], [49]),
+    E('蛋糕蜡烛', '蜡烛|吹蜡烛', '蛋糕造型时造型页出现的段', ['S', 'shape'], [60]),
+    /* 舞台附加（B 47, 50-53, 57, 58, 61, 101, 115, 37） */
+    E('背景特效', '背景|背景星云', '特效页的场景组', ['S', 'fx'], [57]),
+    E('星云', '星云浓淡|nebula|星云背景', '特效页场景组第一行，有浓淡滑杆', ['S', 'fx'], [57]),
+    E('花瓣飘落', '花瓣|撒花瓣|花瓣雨', '特效页点缀元素', ['S', 'fx'], [51]),
+    E('点缀', '点缀样式|装饰点|点缀元素', '特效页的点缀样式行', ['S', 'fx'], [58]),
+    E('底座', '托盘|底盘', '特效页底座元素', ['S', 'fx'], [47]),
+    E('轨道环', '轨道|光带|绕圈|轨道环', '特效页的轨道环，照片和点缀能挂上去绕', ['S', 'orbit'], [101]),
+    E('弧光流', '弧光', '特效页里', ['S', 'fx'], [50]),
+    E('线条模板', '线条|线雾影', '特效页里', ['S', 'fx'], [53]),
+    E('心海流光', '心海|流光特效', '特效页的预设行', ['S', 'fx'], [61]),
+    E('HTML特效', 'HTML|特效导入|导入特效', 'HTML 特效页：导入你找的特效点开就播', ['T', 'HTML特效', '', 'pg-htmlfx', null], [115]),
+    E('触摸涟漪', '涟漪|点一下有圈|触摸效果', '特效页场景组，舞台本身的互动', ['S', 'fx'], [52]),
+    E('电影镜头', '电影|镜头|运镜|电影播放', '出片页：镜头是舞台属性', ['S', 'film'], [55]),
+    E('细节笔', '点选编辑|涂点|笔刷|涂抹编辑', '主屏右边的点选编辑：点哪儿调哪儿', ['F', 'pick'], [37]),
+    /* 照片（B 24-36） */
+    E('一键扫描', '扫描|扫照片|扫描成形|扫图', '照片页：导入照片即扫描成形', ['S', 'photo'], [24]),
+    E('照片成形', '照片变造型|照片粒子', '照片页的形态组', ['G', 'photo', 'b22pg-photo', '成形'], [25]),
+    E('人像增强', '人像|照片变清晰|人脸增强|照片增强', '照片页质感组', ['G', 'photo', 'b22pg-photo', '人像'], [26]),
+    E('照片调节', '照片调色|照片亮度|照片参数', '照片页颜色组，一处调齐', ['G', 'photo', 'b22pg-photo', '调节'], [27]),
+    E('照片风格', '照片滤镜|五种风格|风格', '照片页预设行，五种风格', ['G', 'photo', 'b22pg-photo', '风格'], [33]),
+    E('照片卡片', '卡片照片|照片卡', '照片页形态组', ['G', 'photo', 'b22pg-photo', '卡片'], [29]),
+    E('照片流', '流带|照片飘|照片流带', '照片页：多张照片成流飘动', ['G', 'photo', 'b22pg-photo', '流'], [30]),
+    E('照片装饰大小', '照片大小|装饰大小|照片占比|照片太小', '照片页形态组：装饰大小滑杆', ['G', 'photo', 'b22pg-photo', '装饰'], [31]),
+    E('换片动画', '换照片动画|照片切换动画', '照片页动态组，六种', ['G', 'photo', 'b22pg-photo', '动画'], [34]),
+    E('自画轨迹', '画轨迹|照片轨迹|自己画路线', '照片页动态组', ['G', 'photo', 'b22pg-photo', '轨迹'], [32]),
+    E('照片改名', '给照片改名|照片名字', '照片页：点照片条目改名', ['G', 'photo', 'b22pg-photo', '改名'], [35]),
+    E('存成高清图', '高清图|存大图|高清导出', '照片页的动作行', ['G', 'photo', 'b22pg-photo', '高清'], [28]),
+    E('拍立得导出', '拍立得|导出照片|存照片图', '照片页的动作行，导成图片', ['G', 'photo', 'b22pg-photo', '拍立得'], [36]),
+    E('照片上台', '照片摆位|摆照片|挂照片|照片放哪', '导入照片时当场选：跟着流 / 绕轨道 / 挂树上 / 自己摆', ['F', 'photoUp'], [29, 30]),
+    /* 融合（B 94-100, 72） */
+    E('融合', '融合组合|两图融合|图案融合|合体', '融合页：选两个造型融合成一个', ['T', '融合组合', '', 'b2pg-fuse', null], [94]),
+    E('融合工作台', '融合台|融合录制|录融合', '融合页下半的融合工作台（阶段二新做的）', ['F', 'fuseSec'], [94]),
+    E('相遇七式', '相遇|融合方式|七式', '融合页的融合方式行', ['T', '融合组合', '', 'b2pg-fuse', null], [97]),
+    E('融合演变', '融合动画|融合过程', '融合页动态组', ['T', '融合组合', '', 'b2pg-fuse', null], [95]),
+    E('融合节奏', '轮融|融合度|融合速度|融合节奏', '融合页第一屏：融合度和节奏', ['T', '融合组合', '', 'b2pg-fuse', null], [96]),
+    E('面遇点', '面融合', '融合页预设行', ['T', '融合组合', '', 'b2pg-fuse', null], [98]),
+    E('碰撞方式', '碰撞', '融合页动态组', ['T', '融合组合', '', 'b2pg-fuse', null], [99]),
+    E('融合新造型', '存为新造型|融合存造型', '融合页：把融合结果存成新造型', ['T', '融合组合', '', 'b2pg-fuse', null], [100]),
+    E('双手双造型融合', '双手融合|两只手|双手玩|双手造型', '融合工作台：左右手各一个造型，合拢就融', ['F', 'fuseDual'], [72]),
+    E('录这段融合', '融合录像|录融合过程', '融合工作台里的金钮，点它录融合全程', ['F', 'fuseRec'], [108]),
+    /* 手势（B 70-75） */
+    E('手势', '手势控制|隔空控制|摄像头控制|开手势', '面板动作栏的开启手势钮', ['S', 'gesture'], [70]),
+    E('手势调校', '灵敏度|手势灵敏|换摄像头|摄像头选择|手势不准', '设置 → 手势：灵敏度和摄像头都在这盒里', ['R', 'gest', '手势调校 · 灵敏度与摄像头'], [70]),
+    E('手势词表', '手势扩展|手势动作|有哪些手势|手势列表', '带路页里有全部手势词', ['R', 'gest', '手势绑定 · 带路'], [71]),
+    E('双手手势', '双手|双手动作', '动作栏手势区，五个双手手势', ['S', 'gesture'], [72]),
+    E('手势绑定', '绑计划|手势绑节目单|手势触发', '带路页：哪个手势触发哪个计划', ['R', 'gest', '手势绑定 · 带路'], [74]),
+    E('比心爱心形', '比心|比心手势', '手势词表里，比心出爱心形', ['S', 'gesture'], [75]),
+    E('手势控制照片流', '手势看照片|捏合看照片', '动作栏手势区：捏合看照片、左右移旋转', ['S', 'gesture'], [73]),
+    /* 音乐（B 38-42） */
+    E('音乐', '音乐开关|放音乐|音量|音乐音量', '音乐页第一行：开关加音量', ['S', 'music'], [38]),
+    E('导入音乐', '加音乐|导入歌|我的音乐|传音乐', '音乐页：导入你自己的音乐', ['S', 'music'], [39]),
+    E('内置音乐', '内置曲目|默认音乐|自带音乐', '音乐页曲目行，四首内置', ['S', 'music'], [40]),
+    E('跟音乐律动', '音乐律动|跟着音乐动|音乐律动', '音乐页：造型跟着音乐跳', ['S', 'music'], [41]),
+    E('特效音效', '音效|音效声|声音效果', '音乐页音效行，12 种', ['S', 'music'], [42]),
+    /* 节目单与舞台级（B 44, 92, 93, 102-108, 110-114, 118） */
+    E('节目单', '编排|依次播放|节目|排节目', '节目单页：多步编排依次入场', ['S', 'plist'], [92]),
+    E('节目单轨道步', '节目单里加轨道|轨道步', '节目单编辑面里的步型', ['S', 'plist'], [93]),
+    E('续播', '续播唤醒|接着播|继续播', '节目单条目：停下能接着播', ['S', 'plist'], [102]),
+    E('录制', '录屏|录视频|录像|开始录', '顶栏录制钮，点它就录舞台', ['C', 'btnRecord'], [108]),
+    E('出片', '导出视频|导出|出视频|做成视频', '出片页：录屏与导出都在这', ['S', 'film'], [103]),
+    E('竖屏时长', '竖屏|时长适配|几秒|时长', '出片页：竖屏和时长适配', ['S', 'film'], [107]),
+    E('打包给朋友', '打包|给朋友|发给朋友|给朋友玩', '出片完成后打包成链接给朋友', ['S', 'film'], [118]),
+    E('照片视频', '照片做视频|照片成片', '出片页：照片做成视频', ['S', 'film'], [104]),
+    E('漫剧模板', '漫剧|短剧模板', '出片页预设行：漫剧模板', ['S', 'film'], [105]),
+    E('人物成形', '人物出场|人成形|人物凝聚', '出片页预设行：人物成形', ['S', 'film'], [106]),
+    E('录屏带音乐声', '录制有音乐|混音|录进去音乐', '出片页注记行：录屏自动混入在播音乐', ['S', 'film'], [44]),
+    E('保存作品', '存作品|保存作品|存为作品|保存现在的样子', '「我的」页：整套舞台存成作品', ['F', 'mine'], [110]),
+    E('恢复我存的样子', '恢复作品|恢复保存|回到存的样子', '「我的」页：点作品就恢复整套舞台', ['F', 'mine'], [111]),
+    E('场景预设', '预设|一键成套|场景', '场景预设页：一键成套', ['T', '场景预设', '', 'pg-preset', null], [112]),
+    E('精品', '精品作品|成品|精品库', '精品页：7 件成品', ['T', '精品', '', 'pg-prem', null], [113]),
+    E('我的精品', '我的成品|我存的精品', '「我的」页里的精品区', ['F', 'mine'], [114]),
+    E('刚才的样子', '留影|刚才|历史样子|找回刚才|自动留影|刚才的造型', '软件自动记住最近的样子，点开时间轴一键回去', ['F', 'shots'], null),
+    /* 设置（B 80, 82, 83, 85, 87, 88, 116, 117, 121, 122, 124, 125, 127-132, 135, 137, 138） */
+    E('设置', '设置中心|齿轮|系统设置', '右上齿轮：六页设置中心', ['F', 'setOpen'], [121]),
+    E('中转地址', '中转|代理地址|中转设置|同步地址', '设置 → 系统第一行：同步和 AI 共用这一个地址', ['R', 'sys', '中转地址'], [138]),
+    E('多端同步', '同步|手机电脑同步|同步设置', '设置 → 系统：手机电脑互相对账', ['P', 'sys'], [138]),
+    E('供应商槽', '供应商|换供应商|AI供应商|供应商槽', '设置 → 接口与密钥第一行', ['R', 'api', '供应商槽'], [85]),
+    E('智谱的钥匙', '智谱|智谱钥匙|GLM钥匙', '设置 → 接口与密钥：参谋和生图用', ['R', 'api', '智谱的钥匙'], [129]),
+    E('百炼的钥匙', '百炼|百炼钥匙|阿里钥匙', '设置 → 接口与密钥（账号欠费中，语音现走中转）', ['R', 'api', '百炼的钥匙'], [130]),
+    E('火山方舟的钥匙', '火山|火山钥匙|方舟钥匙', '设置 → 接口与密钥：融合与人物效果用', ['R', 'api', '火山方舟的钥匙'], [131]),
+    E('备用槽', '自定义供应商|备用钥匙|备用接口', '设置 → 接口与密钥：别家接口填这', ['R', 'api', '备用槽'], [132]),
+    E('粘贴清空小钮', '粘贴|清空输入框|粘贴按钮', '每个钥匙框、地址框旁边都有', ['R', 'api', '粘贴 / 清空小钮'], [137]),
+    E('AI融合配置', 'AI融合设置|AI融合接口', '设置 → 接口与密钥：功能本体在融合页', ['R', 'api', 'AI 融合（配置面）'], [87]),
+    E('人物效果配置', '人物效果设置', '设置 → 接口与密钥：与 AI 融合同一张卡', ['R', 'api', '人物效果（配置面）'], [88]),
+    E('离线耳朵', '离线识别|没网听懂|耳朵|离线语音', '设置 → 语音：没网也能听懂短句', ['R', 'voice', '离线耳朵'], [80]),
+    E('云端音色', '音色|换声音|御姐音|小星的声音', '设置 → 语音：小星开口的声音在这换', ['R', 'voice', '云端音色'], [79]),
+    E('语速', '语速|音调|说话快慢|说话太快', '设置 → 语音：语速和音调滑杆', ['R', 'voice', '语速 / 音调'], [79]),
+    E('实时版对话', '实时对话|实时版|实时语音', '设置 → 语音（还没通，先用链路版）', ['R', 'voice', '实时版对话'], [82]),
+    E('聊天名字', '改名|小星名字|给小星改名|聊天名字', '设置 → 语音：给小星改名字', ['R', 'voice', '聊天名字'], [83]),
+    E('界面外观', '外观|皮肤|换界面|界面风格', '设置 → 显示与性能', ['R', 'disp', '界面外观'], [122]),
+    E('大屏模式', '大屏|横屏全屏|投屏', '设置 → 显示与性能（本体钮在舞台底部细条）', ['R', 'disp', '大屏模式'], [127]),
+    E('浮标复位', '浮标位置|小球复位|浮标复位', '设置 → 显示与性能：拖乱了一键归位', ['R', 'disp', '浮标位置复位'], [124]),
+    E('面板大小', '面板宽窄|墙大小|默认大小|面板大小', '设置 → 显示与性能（墙头上拖边也能改）', ['R', 'disp', '面板大小 · 默认大小'], [125]),
+    E('专业模式', '专业|停靠模式|专业面板', '设置 → 显示与性能：面板停靠成右侧整栏', ['R', 'disp', '专业模式'], [135]),
+    E('流畅模式', '流畅|卡顿|降点数|太卡|不流畅', '点右下角小球叫出召唤条，条里就有：点数降低先保流畅', ['F', 'smooth'], [68]),
+    E('配置码', '配置码|导出配置|配置串', '设置 → 数据与存档置顶行', ['R', 'data', '配置码'], [117]),
+    E('存档搬家', '搬家|导出存档|导入存档|备份存档', '设置 → 数据与存档：换设备不丢', ['R', 'data', '存档搬家'], [116]),
+    E('我的作品', '作品列表|我的存档|作品', '设置 → 数据与存档：「我的」页也有', ['R', 'data', '我的作品'], [110]),
+    E('版本与更新', '版本|更新|检查更新|新版', '设置 → 系统：版本盒里检查更新', ['R', 'sys', '版本与更新'], [128]),
+    /* 全局 AI（B 43, 76-79, 81, 84, 86, 89-91, 140） */
+    E('小星', '小星台面|语音助手|麦克风说话', '顶栏小星钮：说话就能调、能问路、能聊天', ['F', 'star'], [76]),
+    E('总管直调', '吩咐|一句话调|语音调|喊小星办', '小星台面：说一句，它直接调好', ['F', 'star'], [77]),
+    E('带路', '带路|问路|找不到功能|功能在哪', '带路页：问我功能在哪，我带你去', ['F', 'guide'], [78]),
+    E('语音包', '语音设置页|说话调功能', '语音包页：耳朵、音色、试听都在这', ['F', 'voicePg'], [79]),
+    E('语音聊天', '聊天|陪聊|和小星聊天', '小星聊天卡：按住麦克风直接聊', ['F', 'chat'], [81]),
+    E('AI参谋', '参谋|体检|挑毛病|整改单', 'AI 参谋页：看画面挑毛病出整改单', ['F', 'advisor'], [84]),
+    E('问宝子', '问宝子桥|打包给宝子', '参谋页第二行：打包参数发给宝子看', ['F', 'advisor'], [86]),
+    E('AI操作员', '操作员|吩咐页|AI动手', 'AI 操作员页：它列计划，你点头它动手', ['F', 'operator'], [89]),
+    E('音乐直调', '喊开音乐|语音开音乐', '对小星说「打开音乐」就办', ['F', 'star'], [43]),
+    E('照片参数直调', '喊调照片|语音调照片', '对小星说照片怎么调就办', ['F', 'star'], [90]),
+    E('观感直调', '喊调亮度|语音调观感', '对小星说太亮了、太暗了就办', ['F', 'star'], [91]),
+    E('语音开轨道', '喊开轨道|语音轨道', '对小星说「打开轨道」就办', ['F', 'star'], [140]),
+    /* 舞台常驻（B 109, 126, 133, 134, 136） */
+    E('生日卡包', '卡包|撕卡包|撕包|抽卡|生日仪式|开卡包', '全屏玩法：撕包抽卡，最后点亮主角造型', ['F', 'cards'], [109]),
+    E('纯预览', '纯看|欣赏模式|藏按钮|只看作品', '舞台右下角圆钮：界面全收起只看作品', ['C', 'btnPreview'], [126]),
+    E('沉浸模式', '沉浸|回到舞台|收起界面', '一键全清收起界面，舞台干干净净', ['F', 'clear'], [133]),
+    E('轻量模式', '轻量|召唤条|小球', '点右下角小球叫出召唤条', ['F', 'tray'], [134]),
+    E('手机工具栏', '工具栏|剪映式|调节模式|手机调节', '手机版底部的细工具栏，点开升起面板', ['F', 'tune'], [136])
+  ];
+  FN.setOpen = function () { if (window.__b54 && __b54.open) __b54.open(); };
+
+  /* ---------------- matcher ---------------- */
+  function norm(s) { return String(s || '').replace(/\s+/g, ''); }
+  function score(q, e) {
+    if (!q) return 0;
+    if (e.n === q) return 100;
+    var al = e.a ? e.a.split('|') : [];
+    var i, a;
+    for (i = 0; i < al.length; i++) if (al[i] === q) return 96;
+    if (e.n.indexOf(q) >= 0) return 82 - Math.min(6, e.n.length - q.length);
+    for (i = 0; i < al.length; i++) { a = al[i]; if (a.indexOf(q) >= 0) return 76; }
+    if (q.indexOf(e.n) >= 0) return 68;
+    for (i = 0; i < al.length; i++) { a = al[i]; if (a.length >= 2 && q.indexOf(a) >= 0) return 62; }
+    if (e.w && e.w.indexOf(q) >= 0) return 40;
+    var g = 0;
+    for (i = 0; i + 1 < q.length; i++) {
+      var gr = q.substr(i, 2);
+      if (e.n.indexOf(gr) >= 0) g++;
+      else for (var j = 0; j < al.length; j++) if (al[j].indexOf(gr) >= 0) { g++; break; }
+    }
+    return g ? 18 + g : 0;
+  }
+  function search(q) {
+    q = norm(q);
+    if (!q) return [];
+    var out = [];
+    REG.forEach(function (e) { var s = score(q, e); if (s > 0) out.push({ e: e, s: s }); });
+    out.sort(function (x, y) { return y.s - x.s; });
+    return out.slice(0, 8).map(function (x) { return x.e; });
+  }
+  function goEntry(e) { if (e) runRoute(e.go); }
+  function goById(id) {
+    for (var i = 0; i < REG.length; i++) if (REG[i].n === id) { goEntry(REG[i]); return true; }
+    return false;
+  }
+
+  /* ---------------- desktop search dropdown ---------------- */
+  var drop = null, searchInp = null, curList = [];
+  function renderDrop(list, q) {
+    if (!drop) return;
+    drop.innerHTML = '';
+    curList = list;
+    if (!list.length) {
+      var d = ce('button', 'b55-none', '没找到「' + q + '」——换个说法试试，或点这里问小星');
+      d.type = 'button';
+      d.addEventListener('pointerdown', function (ev) { ev.preventDefault(); hideDrop(); openStar(); });
+      drop.appendChild(d);
+    } else {
+      list.forEach(function (e) {
+        var b = ce('button', 'b55-hit');
+        b.type = 'button';
+        b.innerHTML = '<span class="b55-hn">' + e.n + '</span><span class="b55-hw">' + e.w + '</span>';
+        b.addEventListener('pointerdown', function (ev) { ev.preventDefault(); hideDrop(); goEntry(e); });
+        drop.appendChild(b);
+      });
+    }
+    placeDrop();
+    drop.classList.add('open');
+  }
+  function placeDrop() {
+    if (!drop || !searchInp) return;
+    var r = searchInp.getBoundingClientRect();
+    drop.style.left = Math.max(8, r.left - 60) + 'px';
+    drop.style.top = (r.bottom + 6) + 'px';
+    drop.style.width = Math.min(430, Math.max(280, r.width + 190)) + 'px';
+  }
+  function hideDrop() { if (drop) drop.classList.remove('open'); curList = []; }
+  function hotList() {
+    var names = ['节目单', '写字', '音乐', '手势', '刚才的样子', '设置', '融合', '出片'];
+    var out = [];
+    names.forEach(function (n) { for (var i = 0; i < REG.length; i++) if (REG[i].n === n) { out.push(REG[i]); break; } });
+    return out;
+  }
+  function wireSearch() {
+    searchInp = $('b48Search');
+    if (!searchInp || searchInp.__b55wired) return !!searchInp;
+    searchInp.__b55wired = true;
+    searchInp.placeholder = '搜功能、参数…（试试「调色」「刚才的样子」）';
+    drop = ce('div'); drop.id = 'b55Drop';
+    document.body.appendChild(drop);
+    /* capture-phase: keep b48's placeholder receipts from firing */
+    document.addEventListener('click', function (e) { if (e.target === searchInp) e.stopPropagation(); }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.target !== searchInp) return;
+      if (e.key === 'Enter') {
+        e.stopPropagation(); e.preventDefault();
+        var l = curList.length ? curList : search(searchInp.value);
+        if (l.length) { hideDrop(); goEntry(l[0]); }
+        else renderDrop([], norm(searchInp.value));
+      } else if (e.key === 'Escape') { hideDrop(); searchInp.blur(); }
+    }, true);
+    searchInp.addEventListener('input', function () {
+      var q = norm(searchInp.value);
+      if (!q) { renderDrop(hotList(), ''); return; }
+      renderDrop(search(q), q);
+    });
+    searchInp.addEventListener('focus', function () {
+      var q = norm(searchInp.value);
+      renderDrop(q ? search(q) : hotList(), q);
+    });
+    searchInp.addEventListener('blur', function () { after(220, hideDrop); });
+    document.addEventListener('pointerdown', function (e) {
+      if (drop && drop.classList.contains('open') && e.target !== searchInp && !drop.contains(e.target)) hideDrop();
+    }, true);
+    return true;
+  }
+
+  /* ---------------- mobile search overlay ---------------- */
+  var mOv = null, mInp = null, mList = null;
+  function buildMobile() {
+    mOv = ce('div'); mOv.id = 'b55MSearch';
+    var card = ce('div', 'b55-m-card');
+    var h = ce('div', 'b55-m-h');
+    h.appendChild(ce('span', 'b55-m-t', '🔍 找功能'));
+    var x = ce('button', 'b55-m-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', '关闭搜索');
+    x.addEventListener('click', closeMobile);
+    h.appendChild(x);
+    card.appendChild(h);
+    mInp = ce('input', 'b55-m-inp'); mInp.type = 'text'; mInp.placeholder = '打字找：调色、写字、节目单…';
+    mInp.addEventListener('input', function () { renderMobile(norm(mInp.value)); });
+    mInp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        var l = search(mInp.value);
+        if (l.length) { closeMobile(); goEntry(l[0]); }
+      }
+    });
+    card.appendChild(mInp);
+    mList = ce('div', 'b55-m-list');
+    card.appendChild(mList);
+    mOv.appendChild(card);
+    mOv.addEventListener('click', function (e) { if (e.target === mOv) closeMobile(); });
+    document.body.appendChild(mOv);
+    renderMobile('');
+  }
+  function renderMobile(q) {
+    if (!mList) return;
+    mList.innerHTML = '';
+    var list = q ? search(q) : hotList();
+    if (!list.length) {
+      var d = ce('button', 'b55-none', '没找到「' + q + '」——换个说法试试，或回去问小星');
+      d.type = 'button';
+      d.addEventListener('click', function () { closeMobile(); openStar(); });
+      mList.appendChild(d);
+      return;
+    }
+    if (!q) mList.appendChild(ce('div', 'b55-m-note', '常用的都在这儿，点一下直达：'));
+    list.forEach(function (e) {
+      var b = ce('button', 'b55-hit');
+      b.type = 'button';
+      b.innerHTML = '<span class="b55-hn">' + e.n + '</span><span class="b55-hw">' + e.w + '</span>';
+      b.addEventListener('click', function () { closeMobile(); goEntry(e); });
+      mList.appendChild(b);
+    });
+  }
+  function openMobile() {
+    if (!mOv) buildMobile();
+    var sx = $('b52SheetX'); if (sx) sx.click();
+    mOv.classList.add('open');
+    renderMobile(norm(mInp.value));
+    after(120, function () { try { mInp.focus(); } catch (e) {} });
+  }
+  function closeMobile() { if (mOv) mOv.classList.remove('open'); }
+  function injectMore() {
+    var grid = document.querySelector('#b52Sheet .b52-more-grid');
+    if (!grid || $('b55MoreSearch')) return;
+    var b = ce('button', 'b52-more'); b.type = 'button'; b.id = 'b55MoreSearch';
+    b.innerHTML = '<span class="b52-mi">🔍</span><span>找功能</span>';
+    b.addEventListener('click', openMobile);
+    grid.appendChild(b);
+  }
+  setInterval(injectMore, 2500);
+
+  /* ---------------- guide reroute: wrap __b6.ask + KB appends ---------------- */
+  function stripTopic(raw) {
+    /* 注意：不剥「的」——注册表正式名里带它（智谱的钥匙 / 刚才的样子），
+       剥了就对不上名了；这点与 b6 自己的 topicOf 不同，是有意的。 */
+    return String(raw || '')
+      .replace(/在哪(里|儿)?/g, '').replace(/怎么(弄|调|用|样)?/g, '')
+      .replace(/如何|怎样|请问|麻烦|告诉我|帮我(找|看)?|找一下|我想(问|知道)|吗|呢|啊|呀|了|是/g, '')
+      .replace(/\s+/g, '').trim();
+  }
+  function strongMatch(raw) {
+    var topic = stripTopic(raw);
+    if (!topic || topic.length < 2) return null;
+    var best = null, bs = 0;
+    REG.forEach(function (e) { var s = score(topic, e); if (s > bs) { bs = s; best = e; } });
+    /* 60 分线：只放行名/别名的精确、子串与反向包含；纯 2-gram 命中最高
+       约 30 分、位置句命中 40 分，都在线下，仍交回 KB 带路，不抢答。 */
+    return (best && bs >= 60) ? best : null;
+  }
+  var guideWrapped = false;
+  function wrapGuide() {
+    if (guideWrapped || !(window.__b6 && typeof __b6.ask === 'function')) return;
+    if (__b6.ask.__b55wrapped) { guideWrapped = true; return; }
+    var orig = __b6.ask;
+    var wrapped = function (raw) {
+      var hit = null;
+      try { hit = strongMatch(raw); } catch (e) {}
+      if (hit) {
+        try { __b6.lastGuide = { q: raw, found: true, entry: hit.n }; } catch (e) {}
+        goEntry(hit);
+        return;
+      }
+      return orig.apply(this, arguments);
+    };
+    wrapped.__b55wrapped = true;
+    __b6.ask = wrapped;
+    guideWrapped = true;
+  }
+  var KB_ADD = [
+    { n: '刚才的样子', c: '功能', s: ['留影', '刚才', '历史状态', '找回状态', '自动留影'], d: '软件自动记住你最近的样子，丢了能一键找回，只存在这台设备上', r: '点左边元素栈里的「🕘 刚才的样子」，或用顶栏搜索', l: '界面', p: '', t: 'b53Entry', i: '🕘', hot: false, b6nav: '' },
+    { n: '融合工作台', c: '功能', s: ['融合台', '录融合', '融合录制'], d: '融合页下半的工作台：录这段融合、双手双造型融合都在这', r: '面板主页点「融合组合」，往下翻到融合工作台', l: '界面', p: '', t: '', i: '🔀', hot: false, b6nav: 'tile', b6tile: '融合组合', b6page: 'b2pg-fuse' },
+    { n: '双手双造型融合', c: '功能', s: ['双手融合', '两只手融合', '双手玩'], d: '左右手各举一个造型，两手合拢就融成一个，距离就是融合度', r: '融合工作台里点「双手玩」，或对小星说', l: '界面', p: '', t: '', i: '🤲', hot: false, b6nav: 'tile', b6tile: '融合组合', b6page: 'b2pg-fuse' },
+    { n: '设置中心', c: '功能', s: ['设置六分', '设置', '齿轮设置', '系统设置'], d: '六页设置：系统 / 接口与密钥 / 语音 / 手势 / 显示与性能 / 数据与存档，钥匙和中转都在里面', r: '点顶栏右边的「⚙ 设置」', l: '界面', p: '', t: 'b48BtnSet', i: '⚙', hot: false, b6nav: '' },
+    { n: '找功能', c: '功能', s: ['搜索功能', '搜功能', '功能搜索', '查功能'], d: '顶栏搜索框：打字找任何功能、参数，点结果直达还高亮', r: '点顶栏的搜索框打字', l: '界面', p: '', t: 'b48Search', i: '🔍', hot: false, b6nav: '' }
+  ];
+  var kbDone = false;
+  function kbAppend55() {
+    if (kbDone || !(window.GTKB && GTKB.all)) return;
+    var have = {};
+    GTKB.all.forEach(function (e) { have[e.n] = 1; });
+    KB_ADD.forEach(function (a) { if (!have[a.n]) GTKB.all.push(a); });
+    kbDone = true;
+  }
+  var bootIv = setInterval(function () {
+    wireSearch();
+    wrapGuide();
+    kbAppend55();
+    if (searchInp && guideWrapped && kbDone) clearInterval(bootIv);
+  }, 600);
+  setTimeout(function () { clearInterval(bootIv); }, 90000);
+
+  /* ---------------- public handle ---------------- */
+  function coverage() {
+    var set = {};
+    REG.forEach(function (e) { if (e.b) e.b.forEach(function (n) { set[n] = 1; }); });
+    var covered = Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+    var missing = [];
+    for (var i = 1; i <= 140; i++) if (!set[i]) missing.push(i);
+    return { entries: REG.length, coveredCount: covered.length, covered: covered, missing: missing };
+  }
+  window.__b55 = {
+    version: 'batch55-registry',
+    entries: function () { return REG.slice(); },
+    search: search,
+    go: goById,
+    goEntry: goEntry,
+    coverage: coverage,
+    openMobileSearch: openMobile,
+    state: function () {
+      return {
+        version: 'batch55-registry', entries: REG.length,
+        searchWired: !!searchInp, guideWrapped: guideWrapped, kbAppended: kbDone,
+        dropOpen: !!(drop && drop.classList.contains('open'))
+      };
+    }
+  };
+})();
+
+</script>
 </body>
 </html>
