@@ -56406,5 +56406,405 @@ html.b48-perf #b49Play{display:none !important}
 })();
 
 </script>
+
+<style id="b59Style">
+/* batch59 · 小星主动性：气泡 + 设置开关行 + 高亮 */
+.b59-bubble{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9990;max-width:min(92vw,430px);background:rgba(22,20,38,.94);border:1px solid rgba(150,140,255,.45);border-radius:16px;padding:12px 14px 10px;color:#f2efff;box-shadow:0 10px 34px rgba(0,0,0,.5);backdrop-filter:blur(8px)}
+.b59-bh{font-size:12px;color:#bdb2ff;margin-bottom:4px}
+.b59-bt{font-size:15px;line-height:1.5}
+.b59-br{display:flex;gap:8px;margin-top:10px}
+.b59-br button{flex:1;border-radius:10px;padding:8px 6px;font-size:14px;border:1px solid rgba(255,255,255,.25);cursor:pointer}
+.b59-ba{background:#6a5cff;color:#fff;border-color:#6a5cff}
+.b59-bn{background:transparent;color:#cfcbea}
+.b59-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px 12px;margin-top:8px;box-sizing:border-box}
+.b59-rtx{flex:1;min-width:0}
+.b59-sw{flex:none;min-width:52px;padding:8px 0;border-radius:999px;border:1px solid #6a5cff;background:#6a5cff;color:#fff;font-size:14px;cursor:pointer}
+.b59-sw.off{background:transparent;color:#9a94b8;border-color:rgba(255,255,255,.25)}
+.b59-hl{outline:2px solid #ffd76a!important;outline-offset:2px;transition:outline-color .3s}
+
+</style>
+<script id="b59Script">
+/* ================= batch59 · 小星主动性（问题总清单 B19） =================
+   Add-on layer only: main script and batches 1-58 (incl. b60 nebula
+   patch in the baseline) untouched; stripping this layer returns the
+   baseline byte-identical.
+
+   定案（2026-12-04 用户批准）：小星第四张脸「主动陪伴」——只看操作
+   状态，不看内容。**绝不常开麦克风**：本层只消费应用内已有的操作
+   事件与手势结果信号，不新开任何音频采集。
+
+   四个触发信号（全部挂现有信号，实挂情况如下）：
+   ① 停留无进展：主面板 #panel 或设置 #b54Set 开着，且 90 秒无任何
+      操作事件（pointerdown/keydown/input/wheel/touchstart）。
+   ② 手势接连失败：轮询既有计数——b56 防误触的 cancelled+swallowed
+      （用户挥手切换被拦下/吞掉）与 b47 的 detect.errors（识别管线
+      报错）；5 分钟内累计 4 次触发；其间只要有手势真触发成功
+      （b47 eventsSeen 增长）即清零。注：b47/b12/b15 的「手在镜前
+      摆姿势但没触发」没有可靠的外部计数口，本层不猜——该子信号
+      降级不装，只用上面两个真计数（层尾 state.gestureSrc 注明）。
+   ③ 面板反复开关：同一面板（#panel / #b54Set）90 秒内开≥3 次
+      （每次开都隔着一次关），1 秒轮询读 class 口径。
+   ④ 连续撤销：30 秒内点 2 次全局撤销（原钮 #b2Util 首钮，及台面
+      #b30Undo / 托盘 #b26UndoBtn 两个代理钮，捕获阶段数点击）。
+
+   响应与分寸：
+   - 出声走既有小星说话路径：__b14.say 优先（b44 先例），其次
+     window.speak（若为全局函数）；都没有就只上屏气泡。每次调用
+     都记进 state.speakLog（模拟器无真 TTS，以此＋气泡为落点）。
+     绝不自己调 speechSynthesis 顶替（b30 红线）。
+   - 气泡带情境建议与一个带路钮（手势→手势调校；撤销→刚才的
+     样子；停留/面板→打开小星台面），18 秒无响应自动收起。
+   - 同一情境本会话只出一次（响应或忽略都算）；任意两次提醒间隔
+     ≥3 分钟；当天被忽略满 2 次后降频（阈值翻倍、间隔 6 分钟）。
+   - 总开关：设置·语音页本层注入一行开关「小星主动提醒」（状态
+     存非 gt 本机键 b59Pro，不进同步），默认开，关了永不出声，
+     刷新保持。注册表（b55）与小星 KB 各登记一条直达该开关。
+   - 「安静」：包装 __b30.handleText（b44 同款挂接，只拦这一句）：
+     含安静/别说了/闭嘴等 → 本次会话静默（sessionStorage
+     b59Quiet），只回文字回执不出声；说「可以提醒了」恢复；设置
+     里把总开关重新打开也会清静默。台面自有麦克风走 b30 闭包内
+     handleText 直调、不经导出句柄，那条路的「安静」本层够不到
+     （如实标注）；云端 ASR 与外部文本入口都走导出句柄，能拦。 */
+(function () {
+  'use strict';
+  if (window.__b59) return;
+  function $(id) { return document.getElementById(id); }
+  function ce(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function toast59(msg, ms) {
+    try { if (window.__b24 && __b24.receipt) { __b24.receipt(msg); return; } } catch (e) {}
+    var t = $('toast');
+    if (t) { t.textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, ms || 2600); }
+  }
+
+  /* ---------------- persisted master switch + daily strikes ---------------- */
+  function pro() {
+    var p = null;
+    try { p = JSON.parse(lsGet('b59Pro') || 'null'); } catch (e) { p = null; }
+    if (!p || typeof p !== 'object') p = { on: '1', day: today(), ignores: 0 };
+    if (p.day !== today()) { p.day = today(); p.ignores = 0; }
+    if (p.on !== '0') p.on = '1';
+    return p;
+  }
+  function savePro(p) { lsSet('b59Pro', JSON.stringify(p)); }
+  function masterOn() { return pro().on !== '0'; }
+  function degraded() { return pro().ignores >= 2; }
+  var quiet = ssGet('b59Quiet') === '1';
+  function setQuiet(q) { quiet = !!q; ssSet('b59Quiet', q ? '1' : '0'); }
+
+  /* ---------------- runtime state ---------------- */
+  var S = {
+    version: 'batch59-proactive',
+    counts: { idle: 0, gesture: 0, panels: 0, undo: 0 },
+    fired: [], speakLog: [],
+    suppressed: {}, lastFireAt: 0,
+    hooks: { b30: false, b55: false, kb: false, row: false }
+  };
+  var IDLE_MS = 90000, testIdleMs = 0;
+  function idleNeed() { return (testIdleMs || IDLE_MS) * (degraded() ? 2 : 1); }
+  function gapNeed() { return degraded() ? 360000 : 180000; }
+  function gestNeed() { return degraded() ? 8 : 4; }
+  function panelNeed() { return degraded() ? 5 : 3; }
+
+  /* ---------------- speak (existing xiaoxing voice path only) ---------------- */
+  function speak(text) {
+    var path = 'none', ok = false;
+    try { if (window.__b14 && typeof __b14.say === 'function') { __b14.say(text); path = 'b14.say'; ok = true; } } catch (e) {}
+    if (!ok) { try { if (typeof window.speak === 'function') { window.speak(text); path = 'window.speak'; ok = true; } } catch (e) {} }
+    S.speakLog.push({ text: text, path: path, ok: ok, at: Date.now() });
+    if (S.speakLog.length > 20) S.speakLog.shift();
+    return ok;
+  }
+
+  /* ---------------- bubble ---------------- */
+  var bubble = null, bubbleSit = null, bubbleTimer = 0;
+  function hideBubble() {
+    if (bubbleTimer) { clearTimeout(bubbleTimer); bubbleTimer = 0; }
+    if (bubble && bubble.parentNode) bubble.parentNode.removeChild(bubble);
+    bubble = null; bubbleSit = null;
+  }
+  function dismiss(ignored) {
+    if (!bubble) return;
+    var sit = bubbleSit;
+    if (sit) S.suppressed[sit] = true;
+    if (ignored) { var p = pro(); p.ignores++; savePro(p); }
+    hideBubble();
+  }
+  function showBubble(sit, text, action) {
+    hideBubble();
+    bubbleSit = sit;
+    bubble = ce('div'); bubble.id = 'b59Bubble'; bubble.className = 'b59-bubble';
+    bubble.appendChild(ce('div', 'b59-bh', '💬 小星'));
+    bubble.appendChild(ce('div', 'b59-bt', text));
+    var row = ce('div', 'b59-br');
+    if (action) {
+      var ab = ce('button', 'b59-ba', action.label); ab.type = 'button';
+      ab.addEventListener('click', function () { dismiss(false); try { action.fn(); } catch (e) {} });
+      row.appendChild(ab);
+    }
+    var nb = ce('button', 'b59-bn', '不用了'); nb.type = 'button';
+    nb.addEventListener('click', function () { dismiss(false); });
+    row.appendChild(nb);
+    bubble.appendChild(row);
+    document.body.appendChild(bubble);
+    bubbleTimer = setTimeout(function () { dismiss(true); }, 18000);
+  }
+
+  /* ---------------- fire gate ---------------- */
+  function canFire(sit) {
+    if (!masterOn() || quiet) return false;
+    if (S.suppressed[sit]) return false;
+    if (bubble) return false;
+    if (Date.now() - S.lastFireAt < gapNeed()) return false;
+    return true;
+  }
+  function fire(sit, text, action) {
+    if (!canFire(sit)) return false;
+    S.counts[sit]++; S.lastFireAt = Date.now();
+    S.fired.push({ sit: sit, text: text, at: Date.now() });
+    if (S.fired.length > 20) S.fired.shift();
+    speak(text);
+    showBubble(sit, text, action);
+    return true;
+  }
+  var ACT = {
+    desk: { label: '跟小星说', fn: function () { if (window.__b30 && __b30.openDesk) __b30.openDesk(); } },
+    gest: { label: '带我去调手势', fn: function () {
+      if (window.__b55 && __b55.go && __b55.go('手势调校')) return;
+      if (window.__b54 && __b54.goto) __b54.goto('gest');
+    } },
+    shots: { label: '看刚才的样子', fn: function () { if (window.__b53 && __b53.open) __b53.open(); } }
+  };
+  var TXT = {
+    idle: '需要帮忙吗？你在这个面板停了好一会儿了——想找什么，跟我说一声，我带你去。',
+    gesture: '手势好像不太顺——去「手势调校」把灵敏度调高一档会好很多，要我带你去吗？',
+    panels: '这个面板你开开合合好几次啦——要找的东西可能在别处，跟我说，我带你直达。',
+    undo: '刚连着撤销了两次，是效果不对吗？之前的好样子都在「刚才的样子」里存着，能一键找回。'
+  };
+
+  /* ---------------- activity + panel watch (1s tick) ---------------- */
+  var lastActivity = Date.now();
+  ['pointerdown', 'keydown', 'touchstart', 'wheel', 'input'].forEach(function (ev) {
+    document.addEventListener(ev, function () { lastActivity = Date.now(); }, { capture: true, passive: true });
+  });
+  function panelOpen(id) {
+    if (id === 'panel') { var p = $('panel'); return !!(p && p.classList.contains('open')); }
+    if (id === 'b54Set') { var s = $('b54Set'); return !!(s && s.classList.contains('open')); }
+    return false;
+  }
+  var prevOpen = { panel: false, b54Set: false }, openLog = { panel: [], b54Set: [] };
+  function tickPanels() {
+    var now = Date.now(), anyOpen = false;
+    ['panel', 'b54Set'].forEach(function (id) {
+      var o = panelOpen(id);
+      if (o && !prevOpen[id]) openLog[id].push(now);
+      prevOpen[id] = o;
+      if (o) anyOpen = true;
+      openLog[id] = openLog[id].filter(function (t) { return now - t < 90000; });
+    });
+    if (anyOpen && now - lastActivity >= idleNeed()) {
+      if (fire('idle', TXT.idle, ACT.desk)) lastActivity = now;
+    }
+    ['panel', 'b54Set'].forEach(function (id) {
+      if (openLog[id].length >= panelNeed()) {
+        if (fire('panels', TXT.panels, ACT.desk)) openLog[id] = [];
+      }
+    });
+  }
+
+  /* ---------------- gesture failure watch ---------------- */
+  var failLog = [], prevB56 = -1, prevErr = -1, prevEv = -1;
+  function noteGestureFail(n) {
+    var now = Date.now();
+    for (var i = 0; i < (n || 1); i++) failLog.push(now);
+    failLog = failLog.filter(function (t) { return now - t < 300000; });
+    if (failLog.length >= gestNeed()) {
+      if (fire('gesture', TXT.gesture, ACT.gest)) failLog = [];
+    }
+  }
+  function tickGesture() {
+    try {
+      if (window.__b56 && __b56.counts) {
+        var c = (__b56.counts.cancelled || 0) + (__b56.counts.swallowed || 0);
+        if (prevB56 >= 0 && c > prevB56) noteGestureFail(c - prevB56);
+        prevB56 = c;
+      }
+      if (window.__b47) {
+        var er = (__b47.detect && __b47.detect.errors) || 0;
+        if (prevErr >= 0 && er > prevErr) noteGestureFail(er - prevErr);
+        prevErr = er;
+        var ev = (__b47.eventsSeen && __b47.eventsSeen.length) || 0;
+        if (prevEv >= 0 && ev > prevEv) failLog = [];
+        prevEv = ev;
+      }
+    } catch (e) {}
+  }
+
+  /* ---------------- undo watch ---------------- */
+  var undoLog = [];
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var isUndo = false;
+    try {
+      if (t.closest('#b30Undo') || t.closest('#b26UndoBtn')) isUndo = true;
+      else {
+        var box = $('b2Util');
+        var btn = t.closest('button');
+        if (box && btn && box.querySelector('button') === btn) isUndo = true;
+      }
+    } catch (err) {}
+    if (!isUndo) return;
+    var now = Date.now();
+    undoLog.push(now);
+    undoLog = undoLog.filter(function (x) { return now - x < 30000; });
+    if (undoLog.length >= 2) { if (fire('undo', TXT.undo, ACT.shots)) undoLog = []; }
+  }, true);
+
+  /* ---------------- 「安静」: wrap __b30.handleText (b44 pattern) ---------------- */
+  var QUIET_RE = /安静|别说了|不要说了|别提醒|闭嘴|不用提醒|别出声/;
+  var WAKE_RE = /可以提醒|恢复提醒|出声吧|说话吧/;
+  var wrapTries = 0;
+  function wrapB30() {
+    var b = window.__b30;
+    if (!b || typeof b.handleText !== 'function') { if (++wrapTries < 80) setTimeout(wrapB30, 500); return; }
+    if (b.handleText.__b59Wrapped) { S.hooks.b30 = true; return; }
+    var orig = b.handleText;
+    var wrapped = function (text) {
+      var t = String(text || '').replace(/\s+/g, '');
+      if (QUIET_RE.test(t)) {
+        setQuiet(true); hideBubble();
+        toast59('好，我安静了。想让我再提醒你，对我说「可以提醒了」，或去设置·语音打开开关。', 3600);
+        return;
+      }
+      if (WAKE_RE.test(t) && quiet) {
+        setQuiet(false);
+        toast59('好，我又回来啦——你卡住时我会提醒你。', 3000);
+        return;
+      }
+      return orig.call(b, text);
+    };
+    wrapped.__b59Wrapped = true;
+    b.handleText = wrapped;
+    S.hooks.b30 = true;
+  }
+
+  /* ---------------- settings row (voice page) ---------------- */
+  function syncRow() {
+    var rowEl = $('b59Row');
+    if (!rowEl) return;
+    var sw = rowEl.querySelector('.b59-sw');
+    if (sw) { sw.textContent = masterOn() ? '开' : '关'; sw.classList.toggle('off', !masterOn()); }
+  }
+  function injectRow() {
+    try {
+      if (!window.__b54 || !__b54.state) return;
+      var st = __b54.state();
+      if (!st.open || st.page !== 'voice') return;
+      var body = document.querySelector('#b54Set .b54-body');
+      if (!body || $('b59Row')) { if ($('b59Row')) S.hooks.row = true; return; }
+      var rowEl = ce('div', 'b59-row'); rowEl.id = 'b59Row';
+      var tx = ce('div', 'b59-rtx');
+      tx.appendChild(ce('div', 'b54-rn', '🔔 小星主动提醒'));
+      tx.appendChild(ce('div', 'b54-rd', '你卡住时（停久了、手势老失败、面板反复开关、连着撤销），小星主动问一句要不要帮忙。只看操作、不监听麦克风；关了就永不出声。对小星说「安静」可临时闭嘴。'));
+      rowEl.appendChild(tx);
+      var sw = ce('button', 'b59-sw', masterOn() ? '开' : '关'); sw.type = 'button';
+      if (!masterOn()) sw.classList.add('off');
+      sw.addEventListener('click', function () {
+        var p = pro(); p.on = (p.on === '0') ? '1' : '0'; savePro(p);
+        if (p.on === '1') setQuiet(false);
+        syncRow();
+        toast59(p.on === '1' ? '小星主动提醒：开' : '小星主动提醒：关——她不会再主动出声', 2400);
+      });
+      rowEl.appendChild(sw);
+      body.appendChild(rowEl);
+      S.hooks.row = true;
+    } catch (e) {}
+  }
+
+  /* ---------------- registry + KB ---------------- */
+  var ENTRY = { n: '小星主动提醒', a: '主动提醒|主动帮忙|卡住提醒|主动陪伴|小星提醒', w: '设置 → 语音：你卡住时小星主动问要不要帮忙的总开关', go: ['R', 'voice', '小星主动提醒'], b: null };
+  function entryMatch(q) {
+    if (!q) return false;
+    var s = String(q).replace(/\s+/g, '');
+    var keys = ['小星主动提醒', '主动提醒', '主动帮忙', '卡住提醒', '主动陪伴'];
+    for (var i = 0; i < keys.length; i++) if (s.indexOf(keys[i]) >= 0 || keys[i].indexOf(s) >= 0) return true;
+    return false;
+  }
+  function goEntry59() {
+    if (window.__b54 && __b54.goto) __b54.goto('voice');
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      injectRow();
+      var r = $('b59Row');
+      if (r) {
+        clearInterval(iv);
+        try { r.scrollIntoView({ block: 'center' }); } catch (e) {}
+        r.classList.add('b59-hl');
+        setTimeout(function () { r.classList.remove('b59-hl'); }, 2600);
+      } else if (n > 16) clearInterval(iv);
+    }, 300);
+  }
+  var regWrapped = false;
+  function wrapRegistry() {
+    if (regWrapped || !window.__b55) return;
+    var b = window.__b55;
+    if (typeof b.search !== 'function') return;
+    regWrapped = true; S.hooks.b55 = true;
+    var oSearch = b.search, oGo = b.go, oGoEntry = b.goEntry;
+    b.search = function (q) {
+      var r = oSearch(q) || [];
+      try {
+        if (entryMatch(q) && !r.some(function (e) { return e && e.n === '小星主动提醒'; })) r = r.concat([ENTRY]);
+      } catch (e) {}
+      return r;
+    };
+    b.go = function (id) { if (id === '小星主动提醒') { goEntry59(); return true; } return oGo(id); };
+    if (typeof oGoEntry === 'function') b.goEntry = function (e) { if (e && e.n === '小星主动提醒') { goEntry59(); return; } return oGoEntry(e); };
+  }
+  var kbDone = false;
+  function kbAppend() {
+    if (kbDone || !(window.GTKB && GTKB.all)) return;
+    kbDone = true; S.hooks.kb = true;
+    try {
+      if (!GTKB.all.some(function (e) { return e && e.n === '小星主动提醒'; })) {
+        GTKB.all.push({ n: '小星主动提醒', c: '功能', s: ['小星主动提醒', '主动提醒', '卡住提醒'], d: '你卡住时小星主动问一句要不要帮忙；只看操作不监听麦克风', r: '在设置页「语音」分面里开关；对小星说「安静」可临时闭嘴', l: '', p: 'voice', t: 'b59Row', i: '🔔', hot: false });
+      }
+    } catch (e) {}
+  }
+
+  /* ---------------- main tick ---------------- */
+  setInterval(function () {
+    tickPanels(); tickGesture(); injectRow(); wrapRegistry(); kbAppend();
+  }, 1000);
+  wrapB30();
+
+  window.__b59 = {
+    version: 'batch59-proactive',
+    noteGestureFail: noteGestureFail,
+    setQuiet: setQuiet,
+    state: function () {
+      return {
+        version: S.version, on: masterOn(), quiet: quiet, degraded: degraded(),
+        counts: S.counts, fired: S.fired.slice(), speakLog: S.speakLog.slice(),
+        suppressed: Object.keys(S.suppressed), hooks: S.hooks,
+        bubble: !!bubble, bubbleSit: bubbleSit,
+        gestureSrc: 'b56.cancelled+swallowed / b47.detect.errors (hand-stagnation sub-signal not observable, not installed)',
+        failPending: failLog.length
+      };
+    },
+    _test: {
+      setIdleMs: function (ms) { testIdleMs = ms || 0; },
+      poke: function () { lastActivity = Date.now(); }
+    }
+  };
+})();
+
+</script>
 </body>
 </html>
