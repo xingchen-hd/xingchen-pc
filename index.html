@@ -53118,6 +53118,11 @@ html.b48-perf #b49Play{display:none !important}
   border-radius:9px; color:#fff; font-size:14px; padding:6px 9px; }
 @media (max-width:760px) { #b51CpPanel { top:138px; } }
 
+/* ---- 让位：三幕标题下移，别被本层控制条压住 ---- */
+#b38cpPackHead { top:16.5%; }
+#b38cpCardsHead { top:15.5%; }
+#b38cpCakeHead { top:16%; }
+
 /* ---- 主题同步时藏起 b38 文字面板（走它自己的保存路径，不闪屏） ---- */
 #b38Cp.b51-syncing #b38CpSheet { visibility:hidden !important; }
 
@@ -53128,7 +53133,7 @@ html.b48-perf #b49Play{display:none !important}
 #b38cpAct4.b51-custom #b38cpAcceptBtn { display:none !important; }
 .b51finale { position:absolute; inset:0; z-index:7; }
 .b51finCv { position:absolute; inset:0; width:100%; height:100%; display:block; }
-.b51finTitle { position:absolute; top:9%; width:100%; text-align:center; z-index:8; pointer-events:none;
+.b51finTitle { position:absolute; top:16.5%; width:100%; text-align:center; z-index:8; pointer-events:none;
   color:#ffe9a8; font-size:30px; font-weight:800; letter-spacing:.22em; text-shadow:0 2px 18px rgba(255,160,60,.45); }
 .b51bigBtn { position:absolute; left:50%; bottom:7.5%; transform:translateX(-50%) translateY(14px); z-index:9;
   appearance:none; border:1px solid #ffd166; border-radius:999px; padding:12px 34px; cursor:pointer;
@@ -53215,7 +53220,11 @@ html.b48-perf #b49Play{display:none !important}
   function modeName(id) { for (var i = 0; i < MODES.length; i++) if (MODES[i][0] === id) return MODES[i][1]; return '绕轨道'; }
 
   var THEMES = {
-    birthday: { name: '生日', track: 'birthday', finale: 'cake', emblem: '🎂', texts: null },
+    birthday: {
+      name: '生日', track: 'birthday', finale: 'cake', emblem: '🎂',
+      /* 生日＝写回 b38 默认串（不能写空：b38 面板的实时回填不走 ct() 默认回退，写空会把标题刷没） */
+      texts: { packTitle: '生日限定卡包', packSub: 'BIRTHDAY LIMITED EDITION', packName: '生日限定', packEmblem: '♥', cakeHz: '生日快乐', card3Big: '点一下，点亮你的生日蛋糕', mini3: '生日蛋糕\\n已点亮', signText: '2026.11.30 · 生日快乐' }
+    },
     xmas: {
       name: '圣诞', track: 'twinkle', finale: 'tree', emblem: '🎄',
       texts: { packTitle: '圣诞限定卡包', packSub: '圣诞限定 · 平安夜', packName: '圣诞限定', packEmblem: '🎄', cakeHz: '圣诞快乐', card3Big: '点一下，点亮你的圣诞树', mini3: '圣诞树\\n已点亮', signText: '圣诞快乐 · 平安夜' }
@@ -55363,6 +55372,839 @@ html.b48-perf #b49Play{display:none !important}
       };
     }
   };
+})();
+
+</script>
+
+<style id="b56Style">
+/* batch56 · 手势防误触：预告条 / 回执条 / 调校面小节 / 改道高亮 */
+#b56Banner {
+  position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+  z-index: 8890; min-width: 260px; max-width: min(88vw, 430px);
+  background: rgba(16, 20, 34, 0.92); color: #f2f5ff;
+  border: 1px solid rgba(150, 180, 255, 0.55); border-radius: 14px;
+  padding: 10px 16px 12px; text-align: center; pointer-events: none;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+.b56-bn-tx { font-size: 15px; font-weight: 600; line-height: 1.45; }
+.b56-bn-track { margin-top: 8px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+.b56-bn-bar { height: 100%; width: 0%; border-radius: 3px; background: linear-gradient(90deg, #7db4ff, #ffd97d); }
+#b56Receipt {
+  position: fixed; bottom: 108px; left: 50%; transform: translateX(-50%) translateY(16px);
+  z-index: 8890; display: flex; align-items: center; gap: 12px;
+  background: rgba(16, 20, 34, 0.92); color: #f2f5ff;
+  border: 1px solid rgba(150, 180, 255, 0.45); border-radius: 999px;
+  padding: 8px 10px 8px 18px; font-size: 14.5px;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4); max-width: 92vw;
+}
+#b56Receipt.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+.b56-rc-undo {
+  border: 1px solid rgba(255, 217, 125, 0.8); background: rgba(255, 217, 125, 0.14);
+  color: #ffd97d; border-radius: 999px; padding: 5px 16px; font-size: 14px; cursor: pointer;
+}
+.b56-sub { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(140, 160, 200, 0.35); }
+.b56-holdrow { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.b56-holdlab { font-size: 13px; opacity: 0.85; }
+.b56-rng { flex: 1 1 110px; min-width: 100px; accent-color: #7db4ff; }
+.b56-holdval { font-size: 13px; white-space: nowrap; }
+.b56-fol {
+  border: 1px solid rgba(150, 180, 255, 0.5); background: transparent; color: inherit;
+  border-radius: 999px; padding: 3px 12px; font-size: 12.5px; cursor: pointer;
+}
+.b56-hl { outline: 3px solid #ffd97d !important; outline-offset: 2px; animation: b56Pulse 0.55s ease-in-out 4 alternate; }
+@keyframes b56Pulse { from { outline-color: #ffd97d; } to { outline-color: #7db4ff; } }
+
+</style>
+<script id="b56Script">
+/* ================= batch56 · 手势防误触细化（问题清单 A1）＋b54 流畅行改道 =================
+   Add-on layer only: main script and batches 1-55 untouched; stripping
+   this layer returns the b55 （注册表版） build byte-identical.
+
+   真机病灶（用户 2026-12-03）: 挥手切预设太灵敏，手一晃就跳到
+   「生日派对」预设（蛋糕造型＋连带仪式感）。切换的实际路径只有两条
+   够得着的：b12 挥手 waveL/waveR -> presetStep -> __gt.applyPreset；
+   b12/b15 绑定手势 -> __b6.fire -> 套用作品/吩咐。b12/b15 的分类器
+   阈值在各自闭包里，附加层够不到，所以本层在「效果层」仲裁：
+
+   1) 观察：链式包装 HandLandmarker.prototype.detectForVideo（同
+      b47/b50 先例，只观察、结果原样返回），自带一个与 b12 同口径的
+      挥手检测（340ms 窗、|dx|>0.26、速度>0.85/s），只为知道「刚才
+      那一下是手挥的」。
+   2) 保持确认：__gt.applyPreset 若在挥手后 700ms 内被调用、且目标
+      正是挥手方向的下一个/上一个预设，拦下不立刻生效——舞台上方
+      出预告条「即将切换到 X——手保持别动」，手保持在挥手落点附近
+      满保持时长才真切换；手移开（>0.18）/手消失（>400ms）/又挥
+      一下 -> 取消并回执。__b6.fire（有绑定的手势）同理拦下确认，
+      作品类触发在确认前先存一份当前 gt* 快照供撤销。
+   3) 冷却：切换/触发真生效后 1.5s 内，再来的手势切换一律吞掉。
+   4) 撤销：生效回执条带「撤销」——预设回到上一个；作品触发恢复
+      确认前快照并重载（b53 同款口径）。
+   保持时长：跟随 b47 灵敏度档（标准 800 / 灵敏 650 / 超灵敏 500
+   毫秒），调校面里有滑杆可单独定（400-1200）。核心四手势（张掌/
+   握拳/捏合/旋转）完全不碰，照样跟手。
+   开关与时长存非 gt 本机键 b56Guard / b56HoldMs，不进同步。
+
+   顺手修复（b54 存量缺陷）: 设置六分「流畅模式」行落点是死钮
+   #b2SmoothBtn（容器被永久藏起），本层在捕获阶段拦下那一行的
+   点击，改道真钮 #b26SmoothBtn（b55 注册表同款走法：条没开先点
+   真实小球叫出召唤条，再高亮真钮）。
+
+   包装纪律（施工中实测教训）: b17 的 sync17 会反复重包装
+   __gt.applyPreset，本层若「旗标不在顶层就再包」会与它结成循环
+   包装链、调用即栈溢出。两处包装都只装一次（宿主对象上打旗标，
+   同 b47 在 prototype 打旗标的模式），orig 闭包本地捕获永不重赋。
+
+   没罩住的（如实）: b6 核心四手势绑定的作品/计划经 b6 内部观察桥
+   （看主 toast 文案）触发，不走 __b6.fire 导出，无包装点；且核心
+   手势按口径本就不加保持确认。b12/b15 分类器内部的 950ms 挥手
+   冷却等阈值在闭包内，本层只在效果层仲裁，不改识别本身。 */
+(function () {
+  'use strict';
+  if (window.__b56) return;
+  function $(id) { return document.getElementById(id); }
+  function ce(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function toast56(msg, ms) {
+    try {
+      var t = $('toast');
+      if (t) { t.textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, ms || 2600); }
+    } catch (e) {}
+  }
+  function camActive() { var w = $('camWrap'); return !!(w && w.classList.contains('on')); }
+  function guardOn() { return lsGet('b56Guard') !== '0'; }
+  var HOLD_BY_SENS = { std: 800, high: 650, ultra: 500 };
+  function holdMs() {
+    var o = parseInt(lsGet('b56HoldMs') || '', 10);
+    if (o >= 400 && o <= 1200) return o;
+    var s = lsGet('b47Sens'); if (!HOLD_BY_SENS[s]) s = 'high';
+    return HOLD_BY_SENS[s];
+  }
+  var PRESET_KEYS = ['xmas', 'pinkdream', 'birthday', 'rose', 'aurora', 'gold', 'ocean', 'sakura', 'galaxy', 'cabin', 'galadisc', 'icequeen', 'violetnight', 'ember', 'mintlake', 'purpletree', 'xingpan', 'lifetree', 'xinhai'];
+
+  var B56 = {
+    version: 'batch56-gesture-guard',
+    detectWrapped: false, presetWrapped: false, fireWrapped: false,
+    counts: { gated: 0, confirmed: 0, cancelled: 0, swallowed: 0 },
+    lastWave: null
+  };
+  window.__b56 = B56;
+
+  /* ---------------- observation feed: own wave detector ---------------- */
+  var hist = [], lastSeenT = 0, lastCenter = null, lastWaveAt = -1e9, lastCt = -1, lastFeedAt = 0;
+  function sampleAgo(ms, t) {
+    var target = t - ms, idx = -1;
+    for (var i = hist.length - 1; i >= 0; i--) { if (hist[i].t <= target) { idx = i; break; } }
+    if (idx < 0) return null;
+    /* dropout tolerance 420ms (b12's own classifier uses 160ms at
+       camera frame rate; this observation-only detector just arms
+       the gate, and the hold-to-confirm window is the real guard) */
+    if (idx + 1 < hist.length && hist[idx + 1].t - hist[idx].t > 420) return null;
+    return hist[idx];
+  }
+  function feed(res) {
+    var now = performance.now();
+    B56.counts.feeds = (B56.counts.feeds || 0) + 1;
+    var lm = (res && res.landmarks && res.landmarks.length) ? res.landmarks[0] : null;
+    if (!camActive()) { hist = []; return; }
+    if (!lm || !lm[9]) { return; }
+    lastSeenT = now;
+    var cx = lm[9].x, cy = lm[9].y;
+    lastCenter = { x: cx, y: cy };
+    hist.push({ t: now, cx: cx, cy: cy });
+    while (hist.length && now - hist[0].t > 1500) hist.shift();
+    /* swipe, same math as b12's classifier (image coords):
+       image-left = swipeImgL -> waveR -> next preset (+1) */
+    if (now - lastWaveAt >= 950) {
+      var o = sampleAgo(340, now);
+      if (o) {
+        var dx = cx - o.cx, dy = cy - o.cy, dt = (now - o.t) / 1000;
+        if (dt > 0.15) {
+          var adx = Math.abs(dx), ady = Math.abs(dy);
+          if (adx > 0.26 && adx / dt > 0.85 && ady < 0.42 * adx) {
+            lastWaveAt = now;
+            B56.lastWave = { dir: dx < 0 ? 1 : -1, t: now };
+            if (pending) cancelPending('again');
+          }
+        }
+      }
+    }
+  }
+  B56.feed = feed;
+
+  function wrapDetect() {
+    if (B56.detectWrapped) return;
+    try {
+      var p = import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+      p.then(function (mod) {
+        try {
+          var HL = mod && mod.HandLandmarker, proto = HL && HL.prototype;
+          if (!proto || typeof proto.detectForVideo !== 'function' || proto.__b56DetectWrapped) { if (proto && proto.__b56DetectWrapped) B56.detectWrapped = true; return; }
+          var orig = proto.detectForVideo;
+          proto.detectForVideo = function (video, ts) {
+            var res = orig.call(this, video, ts);
+            try {
+              var ct = video ? video.currentTime : -1, now = performance.now();
+              if (!(ct === lastCt && now - lastFeedAt < 50)) { lastCt = ct; lastFeedAt = now; feed(res); }
+            } catch (e) {}
+            return res;
+          };
+          proto.__b56DetectWrapped = true;
+          B56.detectWrapped = true;
+        } catch (e) {}
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  /* ---------------- snapshot (b53 calibre, for work-fire undo) ---------------- */
+  var DENY = { gtSyncMeta: 1, gtSyncState: 1, gtUiPanelPos: 1, gtGuiDock: 1, gtGuiDockPos: 1, gtFxVerMute: 1, gtB45NebulaOff: 1, gtPl2Resume: 1, gtOrbitShowBackup: 1, gtWorkOriginal: 1 };
+  function isSnapKey(k) { return typeof k === 'string' && k.indexOf('gt') === 0 && !DENY[k] && k.indexOf('gtAi') !== 0; }
+  function gather() {
+    var d = {};
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (isSnapKey(k)) { var v = localStorage.getItem(k); if (v !== null) d[k] = v; } } } catch (e) {}
+    return d;
+  }
+  function restoreSnap(d) {
+    try {
+      var cur = gather();
+      Object.keys(cur).forEach(function (k) { if (!(k in d)) localStorage.removeItem(k); });
+      Object.keys(d).forEach(function (k) { localStorage.setItem(k, d[k]); });
+    } catch (e) {}
+    toast56('正在撤销…', 1500);
+    setTimeout(function () { try { location.reload(); } catch (e) {} }, 400);
+  }
+
+  /* ---------------- banner + receipt ---------------- */
+  var bannerEl = null, bannerBar = null, bannerTx = null, receiptEl = null, receiptT = null;
+  function ensureBanner() {
+    if (bannerEl) return;
+    bannerEl = ce('div'); bannerEl.id = 'b56Banner'; bannerEl.style.display = 'none';
+    bannerTx = ce('div', 'b56-bn-tx');
+    var track = ce('div', 'b56-bn-track'); bannerBar = ce('div', 'b56-bn-bar'); track.appendChild(bannerBar);
+    bannerEl.appendChild(bannerTx); bannerEl.appendChild(track);
+    document.body.appendChild(bannerEl);
+  }
+  function showReceipt(text, undoFn) {
+    if (!receiptEl) {
+      receiptEl = ce('div'); receiptEl.id = 'b56Receipt';
+      receiptEl.appendChild(ce('span', 'b56-rc-tx'));
+      document.body.appendChild(receiptEl);
+    }
+    receiptEl.querySelector('.b56-rc-tx').textContent = text;
+    var old = receiptEl.querySelector('.b56-rc-undo'); if (old) old.remove();
+    if (undoFn) {
+      var b = ce('button', 'b56-rc-undo', '撤销'); b.type = 'button';
+      b.addEventListener('click', function () { hideReceipt(); try { undoFn(); } catch (e) {} });
+      receiptEl.appendChild(b);
+    }
+    receiptEl.classList.add('show');
+    if (receiptT) clearTimeout(receiptT);
+    receiptT = setTimeout(hideReceipt, 6000);
+  }
+  function hideReceipt() { if (receiptEl) receiptEl.classList.remove('show'); }
+
+  /* ---------------- pending confirm ---------------- */
+  var pending = null, cooldownUntil = 0, tickTimer = null;
+  function presetName(k) {
+    try { var d = window.__gt && __gt.getPresetDef && __gt.getPresetDef(k); if (d && d.name) return d.name; } catch (e) {}
+    return k || '';
+  }
+  function startPending(p) {
+    if (pending) cancelPending('superseded', true);
+    p.t0 = performance.now();
+    p.hold = holdMs();
+    p.endCx = lastCenter ? lastCenter.x : null;
+    p.endCy = lastCenter ? lastCenter.y : null;
+    pending = p;
+    B56.counts.gated++;
+    ensureBanner();
+    bannerTx.textContent = p.type === 'preset'
+      ? '即将切换到「' + presetName(p.key) + '」——手保持别动，马上就好'
+      : '即将触发「' + p.label + '」——手保持别动，马上就好';
+    bannerBar.style.width = '0%';
+    bannerEl.style.display = '';
+    if (tickTimer) clearInterval(tickTimer);
+    tickTimer = setInterval(tickPending, 50);
+  }
+  function tickPending() {
+    if (!pending) { if (tickTimer) { clearInterval(tickTimer); tickTimer = null; } return; }
+    var now = performance.now();
+    if (!guardOn() || !camActive()) { cancelPending('off'); return; }
+    if (now - lastSeenT > 400) { cancelPending('moved'); return; }
+    if (pending.endCx != null && lastCenter) {
+      var ddx = lastCenter.x - pending.endCx, ddy = lastCenter.y - pending.endCy;
+      if (Math.sqrt(ddx * ddx + ddy * ddy) > 0.18) { cancelPending('moved'); return; }
+    }
+    var k = clamp((now - pending.t0) / pending.hold, 0, 1);
+    if (bannerBar) bannerBar.style.width = Math.round(k * 100) + '%';
+    if (k >= 1) confirmPending();
+  }
+  function cancelPending(reason, silent) {
+    if (!pending) return;
+    pending = null;
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+    if (bannerEl) bannerEl.style.display = 'none';
+    B56.counts.cancelled++;
+    if (!silent) {
+      if (reason === 'moved') toast56('已取消切换——手移开了', 2200);
+      else if (reason === 'again') toast56('已取消切换——又挥了一下', 2200);
+    }
+  }
+  function confirmPending() {
+    var p = pending; pending = null;
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+    if (bannerEl) bannerEl.style.display = 'none';
+    B56.counts.confirmed++;
+    cooldownUntil = performance.now() + 1500;
+    if (p.type === 'preset') {
+      var prev = p.prev;
+      try { origPreset.call(window.__gt, p.key); } catch (e) {}
+      var undoFn = null;
+      if (prev) {
+        undoFn = function () {
+          try { origPreset.call(window.__gt, prev); } catch (e) {}
+          toast56('已撤销，回到「' + presetName(prev) + '」', 2400);
+        };
+      } else if (p.snap) {
+        /* no previous preset this session: undo = restore the
+           pre-confirm gt* snapshot and reload (b53 pattern) */
+        var snapP = p.snap;
+        undoFn = function () { restoreSnap(snapP); };
+      }
+      showReceipt('已切换到「' + presetName(p.key) + '」', undoFn);
+    } else {
+      try { origFire.call(window.__b6, p.gid); } catch (e) {}
+      if (p.snap) {
+        var snap = p.snap;
+        showReceipt('已触发「' + p.label + '」', function () { restoreSnap(snap); });
+      } else {
+        showReceipt('已触发「' + p.label + '」', null);
+      }
+    }
+  }
+
+  /* ---------------- gate 1: __gt.applyPreset ----------------
+     Wrap ONCE (flag on the host object, the b47 prototype-flag
+     pattern): b17 re-wraps applyPreset on every sync17 pass, so a
+     layer that re-wraps whenever its own flag is not on top builds
+     a wrapper cycle (b56->b17->b56...) and stack-overflows. Here
+     orig is closure-captured per generation and never reassigned. */
+  var origPreset = null;
+  function expectedTarget(dir) {
+    var g = window.__gt; if (!g || !g.getPreset) return null;
+    var cur = null; try { cur = g.getPreset(); } catch (e) {}
+    var ix = PRESET_KEYS.indexOf(cur);
+    return PRESET_KEYS[(ix + dir + PRESET_KEYS.length) % PRESET_KEYS.length];
+  }
+  function wrapPreset() {
+    var g = window.__gt;
+    if (!g || typeof g.applyPreset !== 'function' || g.__b56PresetWrapped) return;
+    var myOrig = g.applyPreset;
+    origPreset = myOrig;
+    var wrapped = function (k) {
+      if (!guardOn() || !camActive()) return myOrig.apply(g, arguments);
+      var now = performance.now();
+      var w = B56.lastWave;
+      var waveFresh = !!(w && now - w.t <= 700);
+      if (now < cooldownUntil) {
+        if (waveFresh && k === expectedTarget(w.dir)) { B56.counts.swallowed++; toast56('慢一点，刚切换完', 1800); return; }
+        return myOrig.apply(g, arguments);
+      }
+      if (pending && pending.type === 'preset') cancelPending('superseded', true);
+      if (waveFresh && k === expectedTarget(w.dir)) {
+        var prev = null; try { prev = g.getPreset(); } catch (e) {}
+        if (k !== prev) { startPending({ type: 'preset', key: k, prev: prev, snap: prev ? null : gather() }); return; }
+      }
+      return myOrig.apply(g, arguments);
+    };
+    wrapped.__b56 = true;
+    g.applyPreset = wrapped;
+    g.__b56PresetWrapped = true;
+    B56.presetWrapped = true;
+  }
+
+  /* ---------------- gate 2: __b6.fire (bound gestures) ---------------- */
+  var origFire = null;
+  function wrapFire() {
+    var b6 = window.__b6;
+    if (!b6 || typeof b6.fire !== 'function' || b6.__b56FireWrapped) return;
+    var myOrig = b6.fire;
+    origFire = myOrig;
+    var wrapped = function (gid) {
+      if (!guardOn() || !camActive()) return myOrig.apply(b6, arguments);
+      var binds = {};
+      try { binds = b6.getBinds ? (b6.getBinds() || {}) : {}; } catch (e) {}
+      var b = binds[gid];
+      if (!b) return myOrig.apply(b6, arguments);
+      var now = performance.now();
+      if (now < cooldownUntil) { B56.counts.swallowed++; toast56('慢一点，刚触发完', 1800); return; }
+      startPending({
+        type: 'fire', gid: gid,
+        label: b.name || gid,
+        snap: b.kind === 'work' ? gather() : null
+      });
+    };
+    wrapped.__b56 = true;
+    b6.fire = wrapped;
+    b6.__b56FireWrapped = true;
+    B56.fireWrapped = true;
+  }
+
+  /* ---------------- b54 smooth-row reroute ---------------- */
+  function trulyVisible(el) {
+    if (!el) return false;
+    var r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+  }
+  function highlight56(el) {
+    if (!el) return;
+    try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    el.classList.add('b56-hl');
+    setTimeout(function () { el.classList.remove('b56-hl'); }, 2200);
+  }
+  function routeSmooth() {
+    var b = $('b26SmoothBtn');
+    if (b && trulyVisible(b)) { highlight56(b); toast56('流畅模式钮在这儿——点它就能开关', 2600); return; }
+    var sb = $('b24SummonBtn');
+    if (sb) { try { sb.click(); } catch (e) {} }
+    var tries = 0;
+    var iv = setInterval(function () {
+      var x = $('b26SmoothBtn');
+      if (x && trulyVisible(x)) { clearInterval(iv); highlight56(x); toast56('流畅模式钮在这儿——点它就能开关', 2600); }
+      else if (++tries > 40) { clearInterval(iv); toast56('流畅模式钮在右下角小球叫出的召唤条里', 3000); }
+    }, 120);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var row = (t && t.closest) ? t.closest('.b54-row') : null;
+    if (!row) return;
+    var rn = row.querySelector('.b54-rn');
+    if (!rn || rn.textContent.trim() !== '流畅模式') return;
+    e.preventDefault(); e.stopPropagation();
+    try { if (window.__b54 && __b54.close) __b54.close(); } catch (e2) {}
+    setTimeout(routeSmooth, 80);
+  }, true);
+
+  /* ---------------- tune-face UI (inside #b47Box) ---------------- */
+  var uiBuilt = false;
+  function refreshHoldUI() {
+    var v = $('b56HoldVal'), r = $('b56HoldRng');
+    if (!v || !r) return;
+    var o = parseInt(lsGet('b56HoldMs') || '', 10);
+    var eff = holdMs();
+    r.value = String(eff);
+    v.textContent = (o >= 400 && o <= 1200) ? (eff + ' 毫秒') : (eff + ' 毫秒（跟随灵敏度档）');
+  }
+  function buildUI() {
+    if (uiBuilt) return;
+    var box = $('b47Box');
+    if (!box) return;
+    uiBuilt = true;
+    var sub = ce('div', 'b56-sub');
+    sub.appendChild(ce('div', 'b47-sec-t', '🛡 切换防误触（挥手切预设 · 手势触发）'));
+    var seg = ce('div', 'b47-seg');
+    [['1', '开'], ['0', '关']].forEach(function (kv) {
+      var b = ce('button', 'b47-seg-b' + ((lsGet('b56Guard') !== '0') === (kv[0] === '1') ? ' on' : ''), kv[1]);
+      b.type = 'button'; b.dataset.v = kv[0];
+      b.addEventListener('click', function () {
+        lsSet('b56Guard', kv[0]);
+        seg.querySelectorAll('.b47-seg-b').forEach(function (x) { x.classList.toggle('on', x.dataset.v === kv[0]); });
+        if (kv[0] === '0' && pending) cancelPending('off', true);
+        toast56(kv[0] === '1' ? '切换防误触：开——挥手切预设要先预告、手保持别动才生效' : '切换防误触：关——挥手切预设和原来一样立刻生效', 3000);
+      });
+      seg.appendChild(b);
+    });
+    sub.appendChild(seg);
+    var row = ce('div', 'b56-holdrow');
+    row.appendChild(ce('span', 'b56-holdlab', '保持时长'));
+    var rng = ce('input'); rng.type = 'range'; rng.id = 'b56HoldRng'; rng.min = '400'; rng.max = '1200'; rng.step = '50'; rng.className = 'b56-rng';
+    rng.addEventListener('input', function () { lsSet('b56HoldMs', rng.value); refreshHoldUI(); });
+    row.appendChild(rng);
+    var val = ce('span', 'b56-holdval'); val.id = 'b56HoldVal'; row.appendChild(val);
+    var fol = ce('button', 'b56-fol', '跟随档位'); fol.type = 'button';
+    fol.addEventListener('click', function () { try { localStorage.removeItem('b56HoldMs'); } catch (e) {} refreshHoldUI(); toast56('保持时长改回跟随灵敏度档位', 2200); });
+    row.appendChild(fol);
+    sub.appendChild(row);
+    sub.appendChild(ce('p', 'b47-hint', '挥手切预设、绑了作品的手势触发前，会先出预告：手保持别动满保持时长才生效，手移开就取消；切换完 1.5 秒内不连切，回执里能撤销。张掌、握拳、捏合、旋转不受影响，照样跟手。'));
+    box.appendChild(sub);
+    refreshHoldUI();
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains('b47-seg-b')) setTimeout(refreshHoldUI, 60);
+  }, false);
+
+  /* ---------------- KB append (mirror b47 pattern) ---------------- */
+  var kbDone = false;
+  function kbAppend() {
+    if (kbDone || !window.GTKB || !GTKB.all) return;
+    for (var i = 0; i < GTKB.all.length; i++) if (GTKB.all[i].n === '切换防误触') { kbDone = true; return; }
+    GTKB.all.push({ n: '切换防误触', c: '功能', s: ['防误触', '手势误触', '挥手误触', '切换防误触', '手势太灵敏'], d: '挥手切预设和手势触发作品前先预告，手保持别动满保持时长才生效，手移开取消，切换后能撤销', r: '在面板手势开关下方的「🎚 手势调校」里，🛡 切换防误触一节开关和调保持时长', l: '', p: 'more', t: 'b47Box', i: '🛡', hot: false });
+    kbDone = true;
+  }
+
+  /* ---------------- state / init ---------------- */
+  B56.state = function () {
+    return {
+      version: B56.version, guard: guardOn(), holdMs: holdMs(),
+      detectWrapped: B56.detectWrapped, presetWrapped: B56.presetWrapped, fireWrapped: B56.fireWrapped,
+      histLen: hist.length, lastSeenAgo: lastSeenT ? Math.round(performance.now() - lastSeenT) : -1,
+      pending: pending ? { type: pending.type, key: pending.key || pending.gid, hold: pending.hold } : null,
+      cooldownLeft: Math.max(0, Math.round(cooldownUntil - performance.now())),
+      lastWave: B56.lastWave, counts: B56.counts
+    };
+  };
+  var iv56 = setInterval(function () {
+    wrapDetect();
+    if (window.__gtReady && window.__gt) { wrapPreset(); wrapFire(); }
+    buildUI();
+    kbAppend();
+  }, 300);
+  setTimeout(function () { clearInterval(iv56); }, 120000);
+  wrapDetect();
+})();
+
+</script>
+
+<style id="b57Style">
+/* batch57 · 观感与收尾批 */
+#b57Guide{position:fixed;right:14px;bottom:14px;z-index:99995;width:min(330px,calc(100vw - 28px));background:rgba(16,20,38,.96);border:1px solid rgba(147,165,216,.45);border-radius:14px;padding:14px 16px 12px;color:#e8ecf8;box-shadow:0 10px 34px rgba(0,0,0,.5);display:none;font-size:14px}
+#b57Guide.open{display:block}
+.b57-g-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.b57-g-t{font-size:16px;font-weight:700}
+.b57-g-x{background:none;border:none;color:#93a5d8;font-size:16px;cursor:pointer;padding:2px 6px}
+.b57-g-st{font-size:15px;font-weight:700;color:#ffd76a;margin-bottom:6px}
+.b57-g-sd{line-height:1.65;color:#c6cee6;min-height:66px}
+.b57-g-nav{display:flex;gap:8px;margin-top:10px}
+.b57-g-act{flex:1;background:#ffd76a;color:#23180a;border:none;border-radius:9px;padding:9px 6px;font-size:14px;font-weight:700;cursor:pointer}
+.b57-g-b{background:rgba(147,165,216,.16);color:#e8ecf8;border:1px solid rgba(147,165,216,.4);border-radius:9px;padding:9px 10px;font-size:13px;cursor:pointer}
+.b57-g-next{background:rgba(147,165,216,.3)}
+.b57-g-skip{display:block;margin:9px auto 0;background:none;border:none;color:#93a5d8;font-size:12px;cursor:pointer}
+.b57-reopen{display:flex;width:calc(100% - 24px);margin:10px 12px 14px;align-items:center;justify-content:space-between;gap:10px;background:rgba(147,165,216,.12);border:1px solid rgba(147,165,216,.35);border-radius:10px;color:#e8ecf8;padding:10px 12px;font-size:14px;cursor:pointer}
+.b57-reopen-d{color:#93a5d8;font-size:12px}
+.b57-reopen-desk{width:auto;margin:10px 12px}
+.b57-perf{margin-top:8px;padding:7px 9px;background:rgba(147,165,216,.1);border-radius:8px;color:#aebadd;font-size:12px;line-height:1.5}
+.b57-save-work{margin-left:8px}
+@media (max-width:760px){
+  #b57Guide{right:10px;left:10px;width:auto;bottom:186px}
+}
+
+</style>
+<script id="b57Script">
+/* ================= batch57 · 观感与收尾批 =================
+   在重组链（最终 b51 + 重注 b52..b56）之上的纯附加层，不改主脚本与 b1..b56。
+   1) A4 中心亮度上限：星盘（galaxy 核心 part0）/莲花（lotus 花心 part1）的部位
+      亮度上限 120%——走 __gt.setPart 既有参数路径（与星盘「核心亮度」滑杆同一
+      条路，滑杆可推到 180% 正是盘心/花心过曝来源），超了压回并留回执。
+   2) B14 首次 30 秒上手路：全新档案首开出 4 步引导卡（选造型/开手势/找功能/
+      录一段），每步真点直达；只出一次（本机键 b57GuideSeen）；设置页与小星
+      台面留重开入口；注册表（包装 __b55.search/go/goEntry）与小星 KB 各登记
+      一条「新手引导」。
+   3) 星云调弱【本批未装，原因实查如下】：星云无专属强度键——其 alpha 是主
+      脚本闭包常数 0.55（无 setter）；分层调色 fx 层亮度只依附于颜色条目
+      （layerSetBright 对无条目层直接返回、加载时 c 为空的条目被丢弃），任何
+      fx 条目都会以 mix=1 强制背景特效层槽位色，等于改色不是调弱。附加层
+      没有「只降星云强度」的干净路径，强行种值还会跨重载蒸发，故不装；
+      需主脚本补丁（给星云加 gtNebulaBri 类专属键或 __gt 设值口）才能落。
+   4) B15 作品＝舞台快照显性化：#btnSaveWork 文案改「把现在的舞台存成作品」；
+      b53 时间轴每张展开的留影加「存为作品」钮：先把当前样子记成留影，再把
+      该留影写回、走 __gtWorks.save 真实保存路径生成作品条目，然后把当前
+      样子写回并重载——舞台回到操作前，作品留在作品库。
+   5) B13 元素性能预算（最简版）：造型检查器（b48 inspBody）里加一行只读
+      信息：读 #fps HUD（帧率＋点数档标签）与 __gt.getShapeCounts 点数。
+   红线：保护接口不碰；gt* 键不改名不删（只经既有 API 写值）；本层状态键
+   b57* 非 gt、不进同步；文案避「分享」、全中文。
+*/
+(function () {
+  'use strict';
+  if (window.__b57) return;
+  function $(id) { return document.getElementById(id); }
+  function ce(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  function toast57(msg, ms) {
+    try {
+      if (typeof window.showToast === 'function') { window.showToast(msg, ms || 3000); return; }
+      var t = $('toast');
+      if (t) { t.textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, ms || 3000); }
+    } catch (e) {}
+  }
+  function ready() { return window.__gtReady === true && !!window.__gt; }
+
+  var B57 = { version: 'batch57-finale', clamped: {}, guideOpen: false };
+  window.__b57 = B57;
+
+  /* ================= 1) A4 中心亮度上限 ================= */
+  var CAP = 120;
+  var GUARD = { galaxy: { idx: 0, defCol: '#ffdf9e', label: '星盘盘心' }, lotus: { idx: 1, defCol: '#ffc44d', label: '莲花花心' } };
+  function clampCenter() {
+    if (!ready()) return;
+    var g = window.__gt, sh;
+    try { sh = g.getShape(); } catch (e) { return; }
+    var rule = GUARD[sh];
+    if (!rule) return;
+    var parts;
+    try { parts = g.getParts() || {}; } catch (e) { return; }
+    var en = (parts[sh] || {})[rule.idx];
+    if (!en || typeof en.b !== 'number' || en.b <= CAP) return;
+    var patch = { b: CAP };
+    if (!en.c) patch.c = rule.defCol;
+    try { g.setPart(sh, rule.idx, patch); } catch (e) { return; }
+    if (!B57.clamped[sh]) {
+      B57.clamped[sh] = 1;
+      toast57(rule.label + '太亮容易过曝，已帮你压到 ' + CAP + '%（在造型里还能再调，最高就到这）', 3600);
+    }
+  }
+  setInterval(clampCenter, 1200);
+
+  /* ================= 2) B14 新手引导 ================= */
+  var GUIDE_STEPS = [
+    { t: '① 选个造型', d: '先挑一个你喜欢的样子：圣诞树、玫瑰、星盘……点一下就换上。', b: '去选造型', fn: function () {
+        try { if (window.__b49 && __b49.built && typeof __b49.openSheet === 'function') { __b49.openSheet('shape'); return; } } catch (e) {}
+        try { if (window.__b48 && __b48.select) __b48.select('shape'); } catch (e) {}
+      } },
+    { t: '② 开手势试试', d: '手势是咱们的招牌玩法：打开摄像头，张开手掌粒子散开、握拳聚拢，挥挥手还能换样子。', b: '打开手势', fn: function () {
+        var b = $('btnGesture'); if (b) b.click(); else toast57('手势按钮还没就绪，稍等几秒', 2400);
+      } },
+    { t: '③ 找不到功能就喊小星', d: '功能都在这儿了：点顶上的搜索打字找，或者喊小星，它直接带你去、帮你调。', b: '打开搜索', fn: function () {
+        try { if (window.__b55 && __b55.openMobileSearch && window.__b49 && __b49.built) { __b55.openMobileSearch(); return; } } catch (e) {}
+        var inp = $('b48Search');
+        if (inp) { inp.focus(); inp.click(); } else if (window.__b55 && __b55.openMobileSearch) __b55.openMobileSearch();
+      } },
+    { t: '④ 录一段带走', d: '调到满意，点录制把这一段录下来，直接存进手机或电脑文件夹。', b: '去录制', fn: function () {
+        var b = $('btnRecord'); if (b) b.click(); else toast57('录制按钮还没就绪，稍等几秒', 2400);
+      } }
+  ];
+  var gCard = null, gStep = 0, gEls = {};
+  function buildGuide() {
+    if (gCard) return;
+    gCard = ce('div'); gCard.id = 'b57Guide';
+    var h = ce('div', 'b57-g-h');
+    h.appendChild(ce('span', 'b57-g-t', '🧭 新手引导'));
+    var x = ce('button', 'b57-g-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', '关闭引导');
+    x.addEventListener('click', function () { closeGuide(); });
+    h.appendChild(x);
+    gCard.appendChild(h);
+    gEls.stepT = ce('div', 'b57-g-st');
+    gEls.stepD = ce('div', 'b57-g-sd');
+    gCard.appendChild(gEls.stepT); gCard.appendChild(gEls.stepD);
+    var nav = ce('div', 'b57-g-nav');
+    gEls.act = ce('button', 'b57-g-act'); gEls.act.type = 'button';
+    gEls.act.addEventListener('click', function () { var s = GUIDE_STEPS[gStep]; if (s && s.fn) s.fn(); });
+    nav.appendChild(gEls.act);
+    gEls.prev = ce('button', 'b57-g-b', '上一步'); gEls.prev.type = 'button';
+    gEls.prev.addEventListener('click', function () { if (gStep > 0) { gStep--; drawGuide(); } });
+    nav.appendChild(gEls.prev);
+    gEls.next = ce('button', 'b57-g-b b57-g-next'); gEls.next.type = 'button';
+    gEls.next.addEventListener('click', function () {
+      if (gStep < GUIDE_STEPS.length - 1) { gStep++; drawGuide(); } else closeGuide();
+    });
+    nav.appendChild(gEls.next);
+    var skip = ce('button', 'b57-g-skip', '跳过，不用了'); skip.type = 'button';
+    skip.addEventListener('click', function () { closeGuide(); });
+    gCard.appendChild(nav); gCard.appendChild(skip);
+    document.body.appendChild(gCard);
+  }
+  function drawGuide() {
+    var s = GUIDE_STEPS[gStep];
+    gEls.stepT.textContent = s.t + '（' + (gStep + 1) + '/' + GUIDE_STEPS.length + '）';
+    gEls.stepD.textContent = s.d;
+    gEls.act.textContent = s.b;
+    gEls.prev.style.visibility = gStep === 0 ? 'hidden' : 'visible';
+    gEls.next.textContent = gStep === GUIDE_STEPS.length - 1 ? '完成' : '下一步';
+  }
+  function openGuide() {
+    buildGuide();
+    gStep = 0; drawGuide();
+    gCard.classList.add('open');
+    B57.guideOpen = true;
+  }
+  function closeGuide() {
+    if (gCard) gCard.classList.remove('open');
+    B57.guideOpen = false;
+    lsSet('b57GuideSeen', '1');
+  }
+  B57.openGuide = openGuide;
+  B57.closeGuide = closeGuide;
+
+  function isFreshProfile() {
+    try {
+      var works = JSON.parse(lsGet('gtWorks') || '[]');
+      if (Array.isArray(works) && works.length) return false;
+      var lists = JSON.parse(lsGet('gtPl2Lists') || 'null');
+      if (lists && ((Array.isArray(lists) && lists.length) || (typeof lists === 'object' && Object.keys(lists).length))) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  var guideChecked = false;
+  function maybeAutoGuide() {
+    if (guideChecked || !ready()) return;
+    guideChecked = true;
+    if (lsGet('b57GuideSeen')) return;
+    if (!isFreshProfile()) { lsSet('b57GuideSeen', 'old'); return; }
+    setTimeout(function () { if (!B57.guideOpen) openGuide(); }, 1200);
+  }
+
+  /* 重开入口：设置页（b54 卡片底部）＋小星台面（b30 台面页） */
+  function injectReopen() {
+    var card = document.querySelector('#b54Set .b54-card');
+    if (card && !$('b57GuideBtn')) {
+      var b = ce('button', 'b57-reopen'); b.type = 'button'; b.id = 'b57GuideBtn';
+      b.innerHTML = '<span>🧭 新手引导</span><span class="b57-reopen-d">30 秒上手路，重看一遍</span>';
+      b.addEventListener('click', function () { try { if (window.__b54 && __b54.close) __b54.close(); } catch (e) {} setTimeout(openGuide, 80); });
+      card.appendChild(b);
+    }
+    var desk = $('b30pg-desk');
+    if (desk && !$('b57GuideBtnDesk')) {
+      var b2 = ce('button', 'b57-reopen b57-reopen-desk'); b2.type = 'button'; b2.id = 'b57GuideBtnDesk';
+      b2.innerHTML = '<span>🧭 新手引导</span><span class="b57-reopen-d">30 秒上手路</span>';
+      b2.addEventListener('click', function () { openGuide(); });
+      desk.appendChild(b2);
+    }
+  }
+
+  /* 注册表登记：包装 __b55.search/go/goEntry（附加层既有手法，只加不改原条目） */
+  var GUIDE_ENTRY = { n: '新手引导', a: '上手|引导|教程|第一次用|怎么玩|新手', w: '设置页和小星台面都能重开，30 秒带你上手', go: ['F', 'b57guide'], b: null };
+  function guideMatch(q) {
+    if (!q) return false;
+    var s = String(q).replace(/\s+/g, '');
+    var keys = ['新手引导', '上手', '引导', '教程', '怎么玩', '第一次用', '新手'];
+    for (var i = 0; i < keys.length; i++) if (s.indexOf(keys[i]) >= 0 || keys[i].indexOf(s) >= 0) return true;
+    return false;
+  }
+  var regWrapped = false;
+  function wrapRegistry() {
+    if (regWrapped || !window.__b55) return;
+    var b = window.__b55;
+    if (typeof b.search !== 'function') return;
+    regWrapped = true;
+    var oSearch = b.search, oGo = b.go, oGoEntry = b.goEntry;
+    b.search = function (q) {
+      var r = oSearch(q) || [];
+      try {
+        if (guideMatch(q) && !r.some(function (e) { return e && e.n === '新手引导'; })) r = r.concat([GUIDE_ENTRY]);
+      } catch (e) {}
+      return r;
+    };
+    b.go = function (id) { if (id === '新手引导') { openGuide(); return true; } return oGo(id); };
+    if (typeof oGoEntry === 'function') b.goEntry = function (e) { if (e && e.n === '新手引导') { openGuide(); return; } return oGoEntry(e); };
+  }
+  var kbDone = false;
+  function kbAppend() {
+    if (kbDone || !(window.GTKB && GTKB.all)) return;
+    kbDone = true;
+    try {
+      if (!GTKB.all.some(function (e) { return e && e.n === '新手引导'; })) {
+        GTKB.all.push({ n: '新手引导', c: '功能', s: ['新手引导', '上手', '引导', '教程', '怎么玩'], d: '30 秒上手路：选造型、开手势、找功能、录一段', r: '在设置页或小星台面点「新手引导」就能重开', l: '', p: 'more', t: 'b57GuideBtn', i: '🧭', hot: false });
+      }
+    } catch (e) {}
+  }
+
+  /* ================= 4) B15 作品＝舞台快照 ================= */
+  function relabelSave() {
+    var b = $('btnSaveWork');
+    if (b && (b.textContent || '').indexOf('舞台') < 0) {
+      b.textContent = '💾 把现在的舞台存成作品';
+      b.setAttribute('title', '把现在的舞台样子存成一个作品，以后一键回到这个样子');
+    }
+  }
+  function shotsArr() {
+    try { var a = JSON.parse(lsGet('b53Shots') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  /* 快照口径与 b53 restore 一致：gt* 减 DENY 减 gtAi*；唯 gtWorks 豁免——
+     作品库是图书馆不是舞台状态，往返写回若带上它，刚存好的作品会被旧列表冲掉 */
+  var SNAP_DENY = { gtSyncMeta: 1, gtSyncState: 1, gtUiPanelPos: 1, gtGuiDock: 1, gtGuiDockPos: 1, gtFxVerMute: 1, gtB45NebulaOff: 1, gtPl2Resume: 1, gtOrbitShowBackup: 1, gtWorkOriginal: 1, gtWorks: 1 };
+  function isSnapKey(k) { return typeof k === 'string' && k.indexOf('gt') === 0 && !SNAP_DENY[k] && k.indexOf('gtAi') !== 0; }
+  function gatherSnap() {
+    var o = {};
+    try {
+      for (var i = 0; i < window.localStorage.length; i++) {
+        var k = window.localStorage.key(i);
+        if (isSnapKey(k)) o[k] = window.localStorage.getItem(k);
+      }
+    } catch (e) {}
+    return o;
+  }
+  function writeState(d) {
+    var cur = gatherSnap();
+    Object.keys(cur).forEach(function (k) { if (!(k in d)) { try { window.localStorage.removeItem(k); } catch (e) {} } });
+    Object.keys(d).forEach(function (k) { if (isSnapKey(k)) { try { window.localStorage.setItem(k, d[k]); } catch (e) {} } });
+  }
+  function saveShotAsWork(shot) {
+    if (!window.__gtWorks || typeof __gtWorks.save !== 'function') { toast57('作品库还没就绪，稍等几秒再试', 2600); return; }
+    var pre = gatherSnap(); /* 操作前的当前样子，存完写回 */
+    try { if (window.__b53 && __b53.recordNow) __b53.recordNow(); } catch (e) {}
+    var name = '留影作品 · ' + (shot.s || '舞台状态');
+    try {
+      writeState(shot.d);
+      __gtWorks.save(name);
+    } catch (e) { toast57('存作品没成功，舞台没有动', 2800); return; }
+    try { writeState(pre); } catch (e) {}
+    toast57('已把这一刻存成作品《' + name + '》，舞台回到你刚才的样子', 3600);
+    setTimeout(function () { try { location.reload(); } catch (e) {} }, 500);
+  }
+  function injectShotBtns() {
+    var panel = $('b53Panel');
+    if (!panel) return;
+    var rows = panel.querySelectorAll('.b53-row');
+    if (!rows.length) return;
+    var arr = shotsArr();
+    rows.forEach(function (row, pos) {
+      var det = row.querySelector('.b53-det');
+      if (!det || det.querySelector('.b57-save-work')) return;
+      var idx = arr.length - 1 - pos;
+      var shot = arr[idx];
+      if (!shot) return;
+      var b = ce('button', 'b53-back b57-save-work', '存为作品'); b.type = 'button';
+      b.addEventListener('click', function () { saveShotAsWork(shot); });
+      det.appendChild(b);
+    });
+  }
+
+  /* ================= 5) B13 性能预算行 ================= */
+  var perfLine = null;
+  function perfText() {
+    var bits = [];
+    var fps = $('fps');
+    if (fps && fps.textContent) bits.push(fps.textContent.replace(/\s+/g, ' ').trim());
+    try {
+      var g = window.__gt;
+      if (g && typeof g.getShapeCounts === 'function' && typeof g.getShape === 'function') {
+        var c = g.getShapeCounts() || {};
+        var n = c[g.getShape()];
+        if (typeof n === 'number') bits.push('本造型点数 ' + n);
+      }
+    } catch (e) {}
+    return bits.length ? '运行状态：' + bits.join(' · ') : '';
+  }
+  function injectPerf() {
+    var insp = $('b48Insp');
+    if (!insp) return;
+    var cur = insp.querySelector('.b48-insp-cur');
+    var body = insp.querySelector('.b48-insp-b');
+    if (!cur || !body) return;
+    if ((cur.textContent || '').indexOf('造型') < 0) return;
+    var txt = perfText();
+    if (!txt) return;
+    var line = body.querySelector('.b57-perf');
+    if (!line) { line = ce('div', 'b57-perf'); body.appendChild(line); }
+    if (line.textContent !== txt) line.textContent = txt;
+    perfLine = line;
+  }
+
+  /* ================= 巡检 ================= */
+  var iv = setInterval(function () {
+    maybeAutoGuide();
+    injectReopen();
+    wrapRegistry();
+    kbAppend();
+    relabelSave();
+    injectShotBtns();
+    injectPerf();
+  }, 1600);
+  setTimeout(function () { clearInterval(iv); }, 300000);
+  setInterval(function () { injectReopen(); relabelSave(); injectShotBtns(); injectPerf(); }, 5000);
 })();
 
 </script>
