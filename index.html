@@ -50464,8 +50464,17 @@ html.xc41-pro #panel {
     lastPull: 0, lastPush: 0, lastError: '',
     errToasted: false, pushing: false, pulling: false, dirty: false
   };
+  var toastTimer = 0;
   function toast(t, ms) {
-    if (typeof window.showToast === 'function') { try { window.showToast(t, ms || 3400); } catch (e) {} }
+    if (typeof window.showToast === 'function') { try { window.showToast(t, ms || 3400); } catch (e) {} return; }
+    try {
+      var el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = t;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { try { el.classList.remove('show'); } catch (e) {} }, ms || 3400);
+    } catch (e) {}
   }
   function errOnce(msg) {
     S.lastError = msg;
@@ -50607,15 +50616,7 @@ html.xc41-pro #panel {
           try { if (d[1] === null) origRemove(d[0]); else origSet(d[0], d[1]); } catch (e) {}
         });
         S.applied += diffs.length;
-        var reloaded = false;
-        try { reloaded = !!window.sessionStorage.getItem('b46SyncReloaded'); } catch (e) {}
-        if (!reloaded) {
-          try { window.sessionStorage.setItem('b46SyncReloaded', '1'); } catch (e) {}
-          toast('已同步电脑上的设置，重新载入一次', 2600);
-          setTimeout(function () { try { window.location.reload(); } catch (e) {} }, 900);
-          return true;
-        }
-        toast('已同步电脑上的设置', 2600);
+        toast('设置已同步，下次打开生效', 3600);
       }
       if (needPush) push();
       return true;
@@ -50664,6 +50665,26 @@ html.xc41-pro #panel {
     },
     syncNow: function () { return pull(); }
   };
+  try {
+    var lastGesture = 0;
+    ['pointerdown', 'touchstart', 'click', 'keydown', 'change'].forEach(function (ev) {
+      document.addEventListener(ev, function () { lastGesture = Date.now(); }, true);
+    });
+    var LP = window.Location && window.Location.prototype;
+    var rawReload = LP && LP.reload;
+    if (LP && typeof rawReload === 'function') {
+      LP.reload = function () {
+        if (Date.now() - lastGesture < 8000) return rawReload.apply(window.location, arguments);
+        var ses = false, last = 0;
+        try { ses = !!window.sessionStorage.getItem('b46AutoGate'); } catch (e) {}
+        try { last = parseInt(origGet('b46AutoReloadTs') || '0', 10) || 0; } catch (e) {}
+        if (ses || Date.now() - last < 3600000) return undefined;
+        try { window.sessionStorage.setItem('b46AutoGate', '1'); } catch (e) {}
+        try { origSet('b46AutoReloadTs', String(Date.now())); } catch (e) {}
+        return rawReload.apply(window.location, arguments);
+      };
+    }
+  } catch (e) {}
   setTimeout(function () { try { pull(); } catch (e) {} }, 4000);
 })();
 </script>
