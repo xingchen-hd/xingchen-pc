@@ -14033,7 +14033,7 @@ three/build/three.module.js:
       try {
         var rawAll = parseFloat(window.localStorage.getItem('gtBrightAll'));
         if (!isNaN(rawAll)) {
-          // v1163.23: 总亮度改 0-100 刻度（80 = 旧 100 的观感）；旧存档一次性换算，之后不再动
+          // v1163.24: 总亮度改 0-100 刻度（80 = 旧 100 的观感）；旧存档一次性换算，之后不再动
           if (window.localStorage.getItem('b64BrightScale') !== '100') {
             rawAll = Math.round(rawAll / 1.25);
             try { window.localStorage.setItem('gtBrightAll', String(rawAll)); window.localStorage.setItem('b64BrightScale', '100'); } catch (e2) {}
@@ -14052,7 +14052,7 @@ three/build/three.module.js:
       levels.size = THREE.MathUtils.clamp(levels.size, 40, 230);
       var lvlPtsBright = 1; // slider-owned particle brightness; the loop multiplies the rhythm factor on top
 
-      /* ---------------- 防过曝自动调节 (v1163.23) ----------------
+      /* ---------------- 防过曝自动调节 (v1163.24) ----------------
          不动用户存的亮度 0-100；临时压制系数叠在曝光/辉光输出上。
          检测：渲染后同帧把画布抽到 72x40 小图，每 500ms 统计近白像素占比。 */
       var aeOn = true;
@@ -19118,7 +19118,12 @@ three/build/three.module.js:
   E('线条模板', '特效', ['线条', '光带', '缠绕', '丝线'], '螺旋光带/双螺旋/轨道环/纵线流光，缠绕主体', '按当前造型轮廓自动重算，9 造型通用', '陪衬', 'fx', 'btnLineFx', '〰️', false);
   E('一键3D渲染', '特效', ['渲染', '水晶高清', '3D效果', '质感'], '水晶高清渲染模式，带亮度/辉光/水晶三滑杆', '实时近似，不是光线追踪；真水晶走精品/电脑线', '中景主体', 'fx', 'btnRenderMode', '💎', false);
   E('电影镜头', '特效', ['镜头', '运镜', '电影感', '推拉'], '镜头自动推拉环绕，拍出电影感', '与开场分开开关，后续合并为镜头层', '界面', 'fx', 'btnCine', '🎥', false);
-  E('律动', '特效', ['律动', '转速', '动起来', '节奏', '转快一点'], '主体律动方式，11 种可选、可多选', '含转速类：想转快一点调这里', '中景主体', 'fx', 'btnRhythm', '💓', false);
+  E('律动', '特效', ['律动', '流动方式', '心跳', '呼吸', '波浪', '摇摆', '漂浮', '潮汐', '疾旋', '单线流动', '双线流动', '多线流动', '转速', '动起来', '节奏', '转快一点'], '主体流动/律动方式，11 种可选、可多选叠加：旋转、呼吸、波浪、心跳、单线/双线/多线流动、摇摆、漂浮、潮汐、疾旋', '在「加效果」页的「律动组合」里点选；说「流动方式」小星直接带你去', '中景主体', 'fx', 'btnRhythm', '💓', false);
+  E('圣诞快乐', '功能', ['圣诞快乐', '圣诞主题', '圣诞套装', '圣诞预设'], '整套圣诞预设一键套用：冰蓝银白树、紫星盘、暖金盘心、金字、飘雪', '与「换成圣诞树」不同：那个只换造型，这个套整套；菜单第一项就是它', '界面', 'preset', 'presetRow', '🎄', true);
+  E('圣诞树细节', '功能', ['圣诞树细节', '预设细节', '调预设', '预设在哪'], '圣诞树/预设的细节调节住所', '整套在「场景预设」页（圣诞快乐卡最前面）；树的大小点颜色在「造型」和「调色」里细调', '界面', 'preset', 'presetRow', '🎄', false);
+  E('关声音', '功能', ['关声音', '关掉声音', '别响了', '太吵', '嘟嘟声', '关音乐'], '一键关掉音乐嘟嘟声，树也不再跟着节拍跳，刷新不会自己再响', '功能菜单里「关声音」一项，或对小星说「关掉声音」', '界面', '', 'btnMusic', '🔇', true);
+  E('曝光系数', '调节', ['曝光系数', '曝光', '太暗', '太亮'], '曝光系数 0–170，在快调卡和渲染调节里，拖了当场生效', '与亮度 0–100 叠加；系数 100 是原亮度', '界面', 'tune', 'grpTune', '☀️', false);
+  E('防过曝', '调节', ['防过曝', '过曝', '发白', '糊成一团'], '太亮时自动压回，主体保持清楚，不动你存的亮度', '亮度滑杆下方开关，默认开，可撤销可关', '界面', 'tune', 'btnAntiExposure', '🛡️', false);
   E('背景特效', '特效', ['背景', '氛围', '下雪', '极光', '流星'], '天空氛围：落雪/极光/流星/烟花等 12 种可多选', '背景层只衬托，不抢主体', '背景', 'fx', '', '🌌', false);
   E('点缀', '特效', ['点缀', '蝴蝶', '花瓣', '萤火', '小星星'], '蝴蝶/星星/花瓣/萤火/爱心五种点缀可切换', '点缀默认弱于主体', '陪衬', 'fx', '', '🦋', false);
   E('特性系统', '特效', ['侧倾', '高矮', '宽窄', '螺旋', '蓬松', '变形'], '给主体加侧倾/高矮/宽窄/螺旋/蓬松，可叠加', '全造型通用；把造型压没形时用预设一键恢复', '中景主体', 'shape', '', '🧬', false);
@@ -25686,7 +25691,18 @@ html.b2-font-compact #panel .p-scroll{zoom:.87}
       window.__gtAmb.set(patch);
     } };
   }
-  var SHAPE_WORDS = [['圣诞树', 'tree'], ['玫瑰', 'rose'], ['爱心', 'heart'], ['蛋糕', 'cake'], ['银河', 'galaxy'], ['蝴蝶', 'butterfly'], ['原子', 'atom'], ['樱花', 'sakura'], ['牡丹', 'peony'], ['太极', 'taiji'], ['莲花', 'lotus']];
+  var SHAPE_WORDS = [
+['圣诞树', 'tree', '圣诞树'], ['松树', 'tree', '圣诞树'],
+['玫瑰花', 'rose', '玫瑰'], ['玫瑰', 'rose', '玫瑰'],
+['爱心', 'heart', '爱心'], ['心形', 'heart', '爱心'], ['心型', 'heart', '爱心'], ['桃心', 'heart', '爱心'],
+['生日蛋糕', 'cake', '蛋糕'], ['蛋糕', 'cake', '蛋糕'],
+['银河系', 'galaxy', '银河'], ['银河', 'galaxy', '银河'], ['星系', 'galaxy', '银河'],
+['蝴蝶', 'butterfly', '蝴蝶'], ['原子', 'atom', '原子'],
+['樱花', 'sakura', '樱花'], ['牡丹花', 'peony', '牡丹'], ['牡丹', 'peony', '牡丹'],
+['太极图', 'taiji', '太极'], ['太极', 'taiji', '太极'], ['阴阳', 'taiji', '太极'],
+['莲花', 'lotus', '莲花'], ['荷花', 'lotus', '莲花'],
+['照片造型', 'photo', '照片']
+];
   var COLOR_WORDS = [['粉紫', 2], ['梦幻紫', 2], ['五色', 1], ['绚丽', 1], ['金红', 3], ['极光', 4], ['青绿', 4], ['蓝白', 0], ['原版', 0]];
   function parseIntent(text) {
     var items = [];
@@ -25695,11 +25711,12 @@ html.b2-font-compact #panel .p-scroll{zoom:.87}
       return false;
     };
     var i, lv;
-    for (i = 0; i < SHAPE_WORDS.length; i++) {
-      if (text.indexOf(SHAPE_WORDS[i][0]) >= 0 && has('换', '改', '要', '成', '变', '造型')) {
+        for (i = 0; i < SHAPE_WORDS.length; i++) {
+      var _bare2 = text.replace(/[吧呢。！!？?，,、]/g, '');
+      if (text.indexOf(SHAPE_WORDS[i][0]) >= 0 && (has('换', '改', '要', '成', '变', '造型', '切', '来个', '来一', '给我', '看看', '看') || _bare2 === SHAPE_WORDS[i][0])) {
         (function (w, id) {
           items.push({ text: '造型换成' + w, apply: function () { window.__gt.setShape(id); } });
-        })(SHAPE_WORDS[i][0], SHAPE_WORDS[i][1]);
+        })(SHAPE_WORDS[i][2] || SHAPE_WORDS[i][0], SHAPE_WORDS[i][1]);
         break;
       }
     }
@@ -31257,7 +31274,7 @@ body .tex-cur-name{ color:var(--b10-ink); }
   function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function ready() { return window.__gtReady === true && window.__gt && window.GTKB; }
-  var APP_VER = 'v1163.23';
+  var APP_VER = 'v1163.24';
   var BUILD_DATE = '2026-11-28';
   var B11 = { version: 'batch11-1128', appVersion: APP_VER, buildDate: BUILD_DATE };
   function verArr(v) {
@@ -32743,7 +32760,7 @@ body.b13-skinon:not(.b13-dockopen):not(.preview):not(.b13-panelopen) #b13DockTab
   var RT_VOICES = [['Tina', 'Tina（实时默认）'], ['longanlingxin', '龙安灵心（实时）']];
   function cosyLabel(id) { for (var i = 0; i < COSY_VOICES.length; i++) if (COSY_VOICES[i][0] === id) return COSY_VOICES[i][1]; return id; }
   function rtLabel(id) { for (var i = 0; i < RT_VOICES.length; i++) if (RT_VOICES[i][0] === id) return RT_VOICES[i][1]; return id; }
-  var PERSONA = '你是《星辰粒子》里的小星。用中文口语说话，短句、自然，像朋友说话，不要播音腔，一次回复控制在一到三句。你能直接动手：用户想打开某个功能、跳转页面或调效果时，回复第一行只写指令：加上明确指令（例如指令：打开融合、指令：换成玫瑰、指令：太亮了、指令：打开写字），第二行用一句话汇报你去办；绝不许说没法打开、不能直接调、让用户自己去找按钮。纯聊天就正常聊，不要写指令。';
+  var PERSONA = '你是《星辰粒子》里的小星。用中文口语说话，短句、自然，像朋友说话，不要播音腔，一次回复控制在一到三句，绝不重复你上一句说过的话，记住最近聊了什么。你能直接动手：用户想打开功能、跳转页面或调效果时，回复第一行只写指令：加上明确指令，第二行一句话汇报；绝不许说没法打开、不能直接调、让用户自己找按钮。功能表：融合、写字、音乐、造型、照片、手势、节目单、卡包、出片、场景预设、设置、调色、亮度、加效果、圣诞快乐、放大造型、语音设置，打开类指令写指令：打开加功能名。造型表：圣诞树、玫瑰、爱心、蛋糕、银河、蝴蝶、原子、樱花、牡丹、太极、莲花、照片，换造型写指令：换成加造型名；注意换成圣诞树只是换造型，圣诞快乐是整套预设，用户说圣诞快乐或圣诞主题才写指令：圣诞快乐。调亮暗写指令：太亮了或太暗了，撤销写指令：撤销。用户说法含糊时不要瞎猜，给最接近的一两个候选让他确认，例如你是说换成圣诞树，还是套圣诞快乐预设。用户问在哪、怎么调，先给准确路径再写指令带他去，例如圣诞树细节在场景预设里，写指令：打开预设；问面板设计、界面想法这类问题正常回答，不要报没听懂。流动方式和心跳在加效果页的律动组合里，用户问流动或心跳写指令：流动方式；用户嫌吵或要关声音写指令：关掉声音。纯聊天正常聊，不要写指令。';
   var S = {
     session: false,
     engine: null,
@@ -33138,7 +33155,14 @@ body.b13-skinon:not(.b13-dockopen):not(.preview):not(.b13-panelopen) #b13DockTab
  else if (my === CH.speakSeq) toast('小星出声没成：' + ((e && e.message) || String(e)));
     });
   }
-  function enqueueTts(text) { if (text && text.trim()) { CH.ttsQueue.push(text); pumpTts(); } }
+  function enqueueTts(text) {
+if (!text || !text.trim()) return;
+var t = text.trim(), now = Date.now();
+if (CH._lastTts === t && now - (CH._lastTtsAt || 0) < 6000) return;
+if (CH.ttsQueue.indexOf(t) >= 0) return;
+CH._lastTts = t; CH._lastTtsAt = now;
+CH.ttsQueue.push(t); pumpTts();
+}
   function interruptSpeak() {
     if (S.engine === 'rt') { rtInterrupt(); return; }
     CH.speakSeq++;
@@ -33170,7 +33194,7 @@ S.history.push({ role: 'user', content: text});
       if (S.history.length > 16) S.history = S.history.slice(-16);
       setState('thinking');
       var msgs = [{ role: 'system', content: PERSONA }].concat(S.history);
-       var aiTx = null, buf = '', fullSoFar = '';
+       var aiTx = null, buf = '', fullSoFar = '', spokeAny = false;
 return llmStream(msgs, function (d) {
 if (!S.session) return;
 fullSoFar += d;
@@ -33181,6 +33205,7 @@ if (fullSoFar.indexOf('指令：') >= 0) return;
 buf += d;
 var sp = B14P.splitSentences(buf);
 buf = sp.rest;
+if (sp.done.length) spokeAny = true;
 sp.done.forEach(enqueueTts);
 }).then(function (full) {
 if (!S.session) return;
@@ -33188,12 +33213,13 @@ var spoken = String(full || (aiTx? aiTx.textContent: '') || '').trim();
 var cm = spoken.match(/指令[:：]([^\n]+)/);
 if (cm) {
 spoken = spoken.replace(cm[0], '').trim() || '好，我直接办。';
-try { if (window.__b30 && __b30.tryCommand) __b30.tryCommand(cm[1].trim());} catch (e) {}
-buf = spoken;
+var cmdMsg = null;
+try { if (window.__b30 && __b30.tryCommand) cmdMsg = __b30.tryCommand(cm[1].trim());} catch (e) {}
+buf = cmdMsg ? '' : spoken;
 }
 if (aiTx) { aiTx.parentElement.classList.remove('part'); aiTx.textContent = spoken;}
 S.history.push({ role: 'assistant', content: spoken});
-if (buf.trim()) enqueueTts(buf.trim());
+if (buf.trim() && !(cm && spokeAny)) enqueueTts(buf.trim());
 if (!CH.ttsBusy && CH.ttsQueue.length === 0) { resetTurn(); setState('listening');}
 });
     }).catch(function (e) {
@@ -33592,7 +33618,7 @@ syncCard: syncCard,
     HL.__gx2Patched = true;
     return true;
   }
-  var GX2_PERSONA_SIG = '你是《星辰粒子》里的参谋伙伴';
+  var GX2_PERSONA_SIG = '你是《星辰粒子》里的小星';
   function gx2NameClause(name) { return '你的名字叫「' + name + '」，自我介绍和自称的时候就用这个名字，别人问你叫什么，你就这么回答。'; }
   function gx2InjectFetchBody(body, name) {
     if (typeof body !== 'string' || !name) return null;
@@ -34360,7 +34386,7 @@ body.b16-pos.b16-ebottom #b13Dock{
   function $(id) { return document.getElementById(id); }
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function ready() { return window.__gtReady === true && window.__gt && window.GTKB; }
-  var CUR_VER = 'v1163.23';
+  var CUR_VER = 'v1163.24';
   var BUILD_DATE = '2026-11-29';
   var FIXED_LINK = 'https://muse.ai/s/xing-chen-li-zi-zs6xektqxuxadr/_YWeIZVJvl7lTefuVvzEBSTWPF6bAANFbDXDAtBfnHA';
   var IS_FILE = location.protocol === 'file:';
@@ -34761,7 +34787,7 @@ input[type="range"]::-moz-range-thumb{ width:24px; height:24px; }
   window.__b18 = B18;
   function $(id) { return document.getElementById(id); }
   function ready() { return !!(window.__gtReady && window.__gt && window.GTKB); }
-  var CUR_VER = 'v1163.23';
+  var CUR_VER = 'v1163.24';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function checkUpdate18(manual) {
     return new Promise(function (resolve) {
@@ -35533,7 +35559,7 @@ input[type="range"]::-moz-range-thumb{ width:24px; height:24px; }
     });
   } catch (e) {}
   if (voskSlot) armExports(voskSlot);
-  var CUR_VER = 'v1163.23';
+  var CUR_VER = 'v1163.24';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function checkUpdate19(manual) {
     return new Promise(function (resolve) {
@@ -35748,7 +35774,7 @@ body.b20-stageclear #b20AskCard, body.b20-stageclear #b20SwChip{ display:none!im
     B20.log.push(e);
     if (B20.log.length > 60) B20.log.shift();
   }
-  var CUR_VER = 'v1163.23';
+  var CUR_VER = 'v1163.24';
   function checkUpdate20(manual) {
     return new Promise(function (resolve) {
       if (!/^https?:$/.test(location.protocol)) { resolve('skip-local'); return; }
@@ -36869,7 +36895,7 @@ body.preview #b21MenuImp, body.preview #b21MenuExp{ display:none !important; }
     if (txt != null) el.textContent = txt;
     return el;
   }
-  var CUR_VER = 'v1163.23';
+  var CUR_VER = 'v1163.24';
   function checkUpdate21(manual) {
     return new Promise(function (resolve) {
       if (!/^https?:$/.test(location.protocol)) { resolve('skip-local'); return; }
@@ -37579,7 +37605,7 @@ body.preview #b22Float, body.b21-cine #b22Float { display: none !important; }
 <script>(function () {
   'use strict';
   if (window.__b22) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var $ = function (id) { return document.getElementById(id); };
   var gt = function () { return window.__gt || null; };
   function ce(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -38270,7 +38296,7 @@ body.preview #b22Float, body.b21-cine #b22Float { display: none !important; }
 <script>(function () {
   'use strict';
   if (window.__b23) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var $ = function (id) { return document.getElementById(id); };
   function ce(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -38646,7 +38672,7 @@ body.b20-stageclear #b24Flash, body.b21-cine #b24Flash, body.preview #b24Flash {
 <script>(function () {
   'use strict';
   if (window.__b24) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var $ = function (id) { return document.getElementById(id); };
   function ce(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -39059,7 +39085,7 @@ body.b20-stageclear #b24Flash, body.b21-cine #b24Flash, body.preview #b24Flash {
 <script>(function () {
 'use strict';
 if (window.__b25) return;
-var VERSION = 'v1163.23';
+var VERSION = 'v1163.24';
 var $ = function (id) { return document.getElementById(id);};
 function ce(tag, cls, txt) { var d = document.createElement(tag); if (cls) d.className = cls; if (txt!= null) d.textContent = txt; return d;}
 function lsGet(k) { try { return window.localStorage.getItem(k);} catch (e) { return null;}}
@@ -40322,7 +40348,7 @@ body.b24-tucked #b26Tray { display: none !important; }
 <script>(function () {
   'use strict';
   if (window.__b26) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var $ = function (id) { return document.getElementById(id); };
   function ce(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -40945,7 +40971,7 @@ body.b24-tucked #b26Tray { display: none !important; }
 <script>(function () {
   'use strict';
   if (window.__b27) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var $ = function (id) { return document.getElementById(id); };
   function ce(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch ( e) { return null; } }
@@ -41129,7 +41155,7 @@ body.b24-tucked #b26Tray { display: none !important; }
 <script>(function () {
   'use strict';
   if (window.__b28) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var $ = function (id) { return document.getElementById(id); };
   function ce(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -41377,7 +41403,7 @@ body.b24-tucked #b26Tray { display: none !important; }
 <script>(function () {
   'use strict';
   if (window.__b29) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var $ = function (id) { return document.getElementById(id); };
   function ce(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -41824,7 +41850,7 @@ body.b24-tucked #b26Tray { display: none !important; }
 <script>(function () {
   'use strict';
   if (window.__b30) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var $ = function (id) { return document.getElementById(id); };
   function ce(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -41958,8 +41984,12 @@ body.b24-tucked #b26Tray { display: none !important; }
     syncName(); syncEarLine(); syncUndo();
     try { if (window.__b24 && __b24.setTucked) __b24.setTucked(true); } catch (e) {}
   }
+    var _lastLog = '', _lastLogAt = 0;
   function logLine(cls, text) {
     if (!logEl) return null;
+    var _ln = Date.now();
+    if (cls !== 'me' && _lastLog === cls + '|' + text && _ln - _lastLogAt < 3000) return logEl.lastChild;
+    _lastLog = cls + '|' + text; _lastLogAt = _ln;
     var d = ce('div', 'b30-line' + (cls ? ' ' + cls : ''), text);
     logEl.appendChild(d);
     while (logEl.children.length > 40) logEl.removeChild(logEl.firstChild);
@@ -41972,9 +42002,14 @@ body.b24-tucked #b26Tray { display: none !important; }
     b.addEventListener('click', fn);
     line.appendChild(b);
   }
-  function showSugg(list) {
+    function showSugg(list) {
     if (!suggEl) return;
     suggEl.innerHTML = '';
+    if (list && list.length) {
+      var _qs = ['打开融合', '换成玫瑰', '太亮了', '陪我聊聊', '语音设置'];
+      var _seen = {};
+      list = list.filter(function (x) { if (_qs.indexOf(x) >= 0 || _seen[x]) return false; _seen[x] = 1; return true; });
+    }
     if (!list || !list.length) { suggEl.classList.remove('show'); return; }
     list.forEach(function (s) {
       var b = ce('button', 'b30-chip', s); b.type = 'button';
@@ -42068,7 +42103,18 @@ body.b24-tucked #b26Tray { display: none !important; }
       return { ok: true };
     } };
   }
-  var SHAPE_WORDS = [['圣诞树', 'tree'], ['玫瑰', 'rose'], ['爱心', 'heart'], ['蛋糕', 'cake'], ['银河', 'galaxy'], ['蝴蝶', 'butterfly'], ['原子', 'atom'], ['樱花', 'sakura'], ['牡丹', 'peony'], ['太极', 'taiji'], ['莲花', 'lotus']];
+  var SHAPE_WORDS = [
+['圣诞树', 'tree', '圣诞树'], ['松树', 'tree', '圣诞树'],
+['玫瑰花', 'rose', '玫瑰'], ['玫瑰', 'rose', '玫瑰'],
+['爱心', 'heart', '爱心'], ['心形', 'heart', '爱心'], ['心型', 'heart', '爱心'], ['桃心', 'heart', '爱心'],
+['生日蛋糕', 'cake', '蛋糕'], ['蛋糕', 'cake', '蛋糕'],
+['银河系', 'galaxy', '银河'], ['银河', 'galaxy', '银河'], ['星系', 'galaxy', '银河'],
+['蝴蝶', 'butterfly', '蝴蝶'], ['原子', 'atom', '原子'],
+['樱花', 'sakura', '樱花'], ['牡丹花', 'peony', '牡丹'], ['牡丹', 'peony', '牡丹'],
+['太极图', 'taiji', '太极'], ['太极', 'taiji', '太极'], ['阴阳', 'taiji', '太极'],
+['莲花', 'lotus', '莲花'], ['荷花', 'lotus', '莲花'],
+['照片造型', 'photo', '照片']
+];
   var COLOR_WORDS = [['粉紫', 2], ['梦幻紫', 2], ['五色', 1], ['绚丽', 1], ['金红', 3], ['极光', 4], ['青绿', 4], ['蓝白', 0], ['原版', 0]];
   var TEX_WORDS = [['紫水晶', 'amethyst'], ['玫瑰金', 'rosegold'], ['黑曜石', 'obsidian'], ['水晶', 'crystal'], ['冰晶', 'ice'], ['琉璃', 'liuli'], ['钻石', 'diamond'], ['玉石', 'jade'], ['琥珀', 'amber'], ['黄金', 'gold'], ['白银', 'silver'], ['镜面', 'mirror'], ['珍珠', 'pearl'], ['丝绸', 'silk'], ['陶瓷', 'ceramic'], ['磨砂', 'frost'], ['贝母', 'nacre'], ['极光', 'aurora']];
   var TEX_CN = { crystal: '水晶', ice: '冰晶', liuli: '琉璃', diamond: '钻石', jade: '玉石', amethyst: '紫水晶', amber: '琥珀', obsidian: '黑曜石', gold: '黄金', silver: '白银', rosegold: '玫瑰金', mirror: '镜面', pearl: '珍珠', silk: '丝绸', ceramic: '陶瓷', frost: '磨砂', nacre: '贝母', aurora: '极光' };
@@ -42080,9 +42126,15 @@ body.b24-tucked #b26Tray { display: none !important; }
     var steps = [];
     var has = function () { for (var i = 0; i < arguments.length; i++) if (text.indexOf(arguments[i]) >= 0) return true; return false; };
     var i, lv;
-    for (i = 0; i < SHAPE_WORDS.length; i++) {
-      if (text.indexOf(SHAPE_WORDS[i][0]) >= 0 && has('换', '改', '要', '成', '变', '造型')) {
-        (function (w, id) { steps.push({ say: '造型换成' + w, run: function () { window.__gt.setShape(id); return { ok: true }; } }); })(SHAPE_WORDS[i][0], SHAPE_WORDS[i][1]);
+        for (i = 0; i < SHAPE_WORDS.length; i++) {
+      var _bare = text.replace(/[吧呢。！!？?，,、]/g, '');
+      if (text.indexOf(SHAPE_WORDS[i][0]) >= 0 && (has('换', '改', '要', '成', '变', '造型', '切', '来个', '来一', '给我', '看看', '看') || _bare === SHAPE_WORDS[i][0])) {
+        (function (w, id) {
+          var cur = null;
+          try { cur = window.__gt.getShape(); } catch (e) {}
+          if (cur === id) steps.push({ say: '已经是' + w + '造型了', run: function () { return { ok: true }; } });
+          else steps.push({ say: '造型换成' + w, run: function () { window.__gt.setShape(id); return { ok: true }; } });
+        })(SHAPE_WORDS[i][2] || SHAPE_WORDS[i][0], SHAPE_WORDS[i][1]);
         break;
       }
     }
@@ -42253,7 +42305,12 @@ syncUndo();
   }
   function routeChat(raw) {
     lastRoute = 'chat';
-    if (!bailianKey() && !((aiCfgRaw().proxy || '').trim())) {
+        if (!bailianKey() && !((aiCfgRaw().proxy || '').trim())) {
+      if (/面板|界面|设计/.test(raw)) {
+        logLine('ok', '面板是这么设计的：舞台平时干净，点「功能」一次只开一个功能，其他都退场；调节当场在主体上见效，每次操作有回执。想细聊设计，粘上百炼钥匙我就能开口陪你聊。');
+        sayOut('面板一次只开一个功能，调节当场见效。');
+        return;
+      }
       var ln = logLine('bad', '聊天要先粘百炼钥匙：我的耳朵和嗓子都走百炼，没钥匙我听不见、也出不了声——我不会拿设备嗓音糊弄你。粘好钥匙就能开口聊。');
       logBtn(ln, '去粘百炼钥匙', function () {
         if (window.__b5 && __b5.openVoice) __b5.openVoice();
@@ -42262,11 +42319,13 @@ syncUndo();
       logLine('', '调效果不用钥匙：直接说「换成玫瑰」「太亮了」，我当场办。');
       return;
     }
-     if (window.__b14 && __b14.chatOnce) {
-logLine('', '好，陪你聊。');
+          if (window.__b14 && __b14.chatOnce) {
+logLine('', routeChat._cmd ? '这句我琢磨一下，马上办。' : '好，陪你聊。');
 __b14.chatOnce(raw).then(function (r) {
-if (r && r.cmd) { tryCommand(r.cmd);}
-if (r && r.text) { logLine('ok', r.text); sayOut(r.text);}
+var cmdMsg = null;
+if (r && r.cmd) { cmdMsg = tryCommand(r.cmd);}
+if (r && r.text) { logLine('ok', r.text); if (!cmdMsg) sayOut(r.text);}
+else if (r && r.cmd && !cmdMsg) { logLine('bad', '这句我还没对上号，没敢瞎办。你是想打开某个功能，还是换个造型？点下面最接近的说法试试。'); sayOut('这句我还没对上号，你是想打开功能，还是换造型？'); showSugg(['换成圣诞树', '圣诞快乐', '打开融合']); }
 }).catch(function (e) {
 logLine('bad', '聊天这回没成：' + ((e && e.message) || e) + '。调效果、打开功能不用聊天，直接说就行。');
 sayOut('聊天没成，直接说要办什么也行。');
@@ -42324,7 +42383,9 @@ logLine('bad', '聊天这会儿不在，稍后再试。打开功能、调效果�
       }
     }, 600);
   }
-  var SUGG_BANK = [
+    var SUGG_BANK = [
+    { kw: ['圣诞'], list: ['换成圣诞树', '圣诞快乐', '打开融合'] },
+    { kw: ['树', '造型', '形状'], list: ['换成圣诞树', '换成爱心', '换成玫瑰'] },
     { kw: ['亮', '暗', '光'], list: ['太亮了', '亮一点'] },
     { kw: ['花', '瓣'], list: ['撒点花瓣', '花瓣多一点'] },
     { kw: ['音乐', '歌', '声'], list: ['打开音乐', '音乐音量 60'] },
@@ -42333,9 +42394,13 @@ logLine('bad', '聊天这会儿不在，稍后再试。打开功能、调效果�
     { kw: ['颜色', '色'], list: ['换成粉紫梦幻', '配色换成金红圣诞'] },
     { kw: ['大', '小'], list: ['点变大一点', '点变小一点'] }
   ];
+    var _lastUnknownAt = 0;
   function routeUnknown(raw) {
     lastRoute = 'unknown';
-     var ln = logLine('bad', '这句我没听懂，没敢瞎办——什么都没改。你可以点下面最接近的说法，或者换个说法再说。');
+    var _uNow = Date.now();
+    if (_uNow - _lastUnknownAt < 8000) { showSugg(['换成圣诞树', '打开写字', '圣诞快乐']); return null; }
+    _lastUnknownAt = _uNow;
+     var ln = logLine('bad', '这句我没听懂，没敢瞎办——什么都没改。你是想打开某个功能，还是换个造型？点下面最接近的说法，或者换个说法再说。');
  sayOut('这句我没听懂，没敢瞎办，什么都没改。');
     var list = null;
     for (var i = 0; i < SUGG_BANK.length; i++) {
@@ -42343,11 +42408,16 @@ logLine('bad', '聊天这会儿不在，稍后再试。打开功能、调效果�
       for (var j = 0; j < SUGG_BANK[i].kw.length; j++) if (raw.indexOf(SUGG_BANK[i].kw[j]) >= 0) { hit = true; break; }
       if (hit) { list = SUGG_BANK[i].list; break; }
     }
-    showSugg(list || ['换成玫瑰', '陪我聊聊']); return ln; }
+    showSugg(list || ['换成圣诞树', '打开写字', '圣诞快乐']); return ln; }
 var suppressSay = false;
+var _lastInText = '', _lastInAt = 0;
 var lastSnap = null;
+var _lastSay = '', _lastSayAt = 0;
 function sayOut(t) {
 if (suppressSay ||!t) return;
+var _now = Date.now();
+if (_lastSay === t && _now - _lastSayAt < 6000) return;
+_lastSay = t; _lastSayAt = _now;
 try { if (window.__b14 && __b14.say) { __b14.say(t); return;}} catch (e) {}
 try {
 if (window.speechSynthesis) {
@@ -42392,15 +42462,15 @@ syncUndo();
 return '现在没有可撤销的。';
 }
 var OPEN_MAP = [
-[['融合', '合体'], 'fuse', '融合'], [['写字', '文字成形', '题字'], 'text', '写字'],
-[['音乐', '放歌'], 'music', '音乐'], [['造型', '换形状'], 'shape', '造型'],
-[['照片', '扫照片'], 'photo', '照片'], [['手势', '隔空'], 'gesture', '手势'],
-[['节目单', '编排'], 'plist', '节目单'], [['卡包', '生日卡'], 'cards', '卡包'],
-[['出片', '录制导出', '导出视频'], 'film', '出片'], [['场景预设', '预设'], 'preset', '场景预设'],
-[['设置', '接口', '同步'], 'settings', '设置'], [['调色', '选颜色', '换颜色'], 'color', '调色'],
-[['亮度'], 'bright', '亮度'], [['加效果', '特效', '背景特效'], 'fx', '加效果'],
-[['圣诞快乐'], 'xmas', '圣诞快乐'], [['全部功能', '所有功能'], 'more', '全部功能'],
-[['放大造型', '造型大小'], 'zoom', '放大造型']
+[['融合台', 'AI融合', '融合', '合体'], 'fuse', '融合'], [['写字', '文字成形', '题字', '打字成形'], 'text', '写字'],
+[['音乐', '放歌', '听歌', '放音乐'], 'music', '音乐'], [['造型', '换形状', '换造型'], 'shape', '造型'],
+[['照片', '扫照片', '上传照片', '加照片'], 'photo', '照片'], [['手势', '隔空', '摄像头'], 'gesture', '手势'],
+[['节目单', '编排', '节目'], 'plist', '节目单'], [['卡包', '生日卡'], 'cards', '卡包'],
+[['出片', '录制导出', '导出视频', '录视频', '录制'], 'film', '出片'], [['场景预设', '预设', '主题'], 'preset', '场景预设'],
+[['设置', '接口', '同步'], 'settings', '设置'], [['调色', '选颜色', '换颜色', '颜色', '配色'], 'color', '调色'],
+[['亮度'], 'bright', '亮度'], [['加效果', '特效', '背景特效', '效果'], 'fx', '加效果'],
+[['圣诞快乐', '圣诞主题'], 'xmas', '圣诞快乐'], [['全部功能', '所有功能', '全部'], 'more', '全部功能'],
+[['放大造型', '造型大小', '放大', '缩小'], 'zoom', '放大造型']
 ];
 function openFeature(topic) {
 topic = String(topic || '').replace(/[吧。！!？?，,、\s]/g, '').replace(/(页面|功能|一下|的)$/g, '');
@@ -42444,7 +42514,7 @@ return '已打开「' + e.n + '」。';
 return null;
 }
 function tryOpen(text) {
-var m = text.match(/^(?:你)?(?:帮我|请)?(?:打开|开启|跳转到|跳到|进入|去)(.+)$/);
+var m = text.match(/^(?:你)?(?:帮我|请|带我)?(?:打开|开启|跳转到|跳到|进入|去|看看|看一下|调出|唤出)(.+)$/);
 if (!m) return null;
 var topic = m[1];
 if (/^(聊天|语音聊天)$/.test(topic.replace(/[吧。！!？?\s]/g, ''))) {
@@ -42521,14 +42591,83 @@ raw = String(raw || '');
 var text = raw.replace(/\s+/g, '');
 if (!text) return null;
 if (!deskPg) buildDesk();
+var _inNow = Date.now();
+if (_lastInText === text && _inNow - _lastInAt < 8000 && !/太亮|太暗|亮一点|暗一点/.test(text)) return null;
+_lastInText = text; _lastInAt = _inNow;
 suppressSay =!!(opt && opt.fromChat);
 logLine('me', '你：' + raw.trim());
 showSugg(null);
 if (ACK_RE.test(text)) { lastRoute = 'ack'; logLine('', '嗯，我在。想打开功能、调效果直接说，想聊天也直接说。'); suppressSay = false; return '嗯，我在。';}
 if (/^(撤销|撤回|退回刚才|撤销刚才)/.test(text)) { lastRoute = 'undo'; var um = doUndo(false); suppressSay = false; return um;}
+if (/关掉声音|关声音|别响了|关掉音乐|关音乐|停音乐|音乐关掉|声音关掉|太吵/.test(text)) {
+lastRoute = 'soundoff';
+var _bm = document.getElementById('btnMusic');
+var _wasOn = !!(_bm && (_bm.textContent || '').indexOf('音乐：开') >= 0);
+if (_wasOn && _bm) _bm.click();
+try { localStorage.setItem('gtMusic', '0'); } catch (e) {}
+try { document.querySelectorAll('audio').forEach(function (a) { try { a.pause(); } catch (e) {} }); } catch (e) {}
+logLine('ok', '声音关了——音乐停了，树也不会跟着节拍跳；刷新也不会自己再响。想听再说「开音乐」。');
+bigReceipt('声音已关 · 刷新不会自己响');
+sayOut('声音关了。');
+suppressSay = false;
+return '声音关了，刷新也不会自己再响。';
+}
+if (/开音乐|打开音乐声|放点音乐|来点音乐/.test(text)) {
+lastRoute = 'soundon';
+var _bm2 = document.getElementById('btnMusic');
+if (_bm2 && (_bm2.textContent || '').indexOf('音乐：开') < 0) _bm2.click();
+logLine('ok', '音乐开了。想关说「关掉声音」就行。');
+bigReceipt('音乐已开');
+sayOut('音乐开了。');
+suppressSay = false;
+return '音乐开了。';
+}
+if (/流动方式|律动|心跳|换个流动|流动模式|动态模式/.test(text)) {
+lastRoute = 'rhythm';
+var _beatOn = /打开心跳|开心跳|心跳模式/.test(text);
+if (_beatOn) {
+try {
+var _rs = (window.__gt && __gt.getRhythmSet) ? __gt.getRhythmSet() : [];
+if (_rs.indexOf('beat') < 0 && window.__gt && __gt.toggleRhythm) __gt.toggleRhythm('beat');
+} catch (e) {}
+}
+if (window.__b64 && __b64.route) __b64.route('fx', '加效果');
+setTimeout(function () {
+var _rr = document.getElementById('rhythmRow') || document.getElementById('btnRhythm');
+if (_rr) {
+try { _rr.scrollIntoView({ block: 'center' }); } catch (e) {}
+_rr.style.outline = '2px solid #ffd76a'; _rr.style.outlineOffset = '3px';
+setTimeout(function () { _rr.style.outline = ''; }, 4000);
+}
+}, 700);
+logLine('ok', (_beatOn ? '心跳律动打开了。' : '') + '流动方式在「加效果」页的「律动组合」里：旋转、呼吸、波浪、心跳、单线/双线/多线流动、摇摆、漂浮、潮汐、疾旋，可多选叠加，我已经带你到那儿了。');
+bigReceipt('律动组合在「加效果」页 · 已带你到那儿');
+sayOut('流动方式在加效果页的律动组合里。');
+suppressSay = false;
+return '流动方式在「加效果」页的「律动组合」里，已带你到那儿。';
+}
+if (/预设/.test(text) || /圣诞树细节|树的细节|调细节/.test(text)) {
+lastRoute = 'preset';
+if (window.__b64 && __b64.route) __b64.route('preset', '场景预设');
+logLine('ok', '带你到「场景预设」了——圣诞快乐那张卡在最前面，点它套整套；树本身的大小、点和颜色，在「造型」和「调色」里细调。');
+bigReceipt('已打开「场景预设」· 圣诞快乐卡在最前面');
+sayOut('已打开场景预设，圣诞快乐卡在最前面。');
+suppressSay = false;
+return '已打开「场景预设」，圣诞快乐卡在最前面。';
+}
 var openedMsg = tryOpen(text);
 if (openedMsg) { lastRoute = 'open'; suppressSay = false; return openedMsg;}
-if (QUESTION_RE.test(text)) { routeGuide(raw.trim()); suppressSay = false; return '我带你去找。';}
+if (/圣诞快乐|圣诞主题|圣诞套装/.test(text) && (/换|套|要|来|打开|变成|切|用/.test(text) || text.replace(/[吧呢。！!？?，,、]/g, '').length <= 6)) {
+lastRoute = 'xmas';
+try { var _lv2 = levels(); lastSnap = { shape: window.__gt.getShape(), all: _lv2.all, pts: _lv2.pts, size: _lv2.size, colorMode: window.__gt.getColorMode() }; } catch (e) {}
+if (window.__b64 && __b64.route) __b64.route('xmas', '圣诞快乐');
+logLine('ok', '已套用「圣诞快乐」整套预设（不只是换造型）。');
+bigReceipt('已套用「圣诞快乐」预设', true);
+sayOut('已套用圣诞快乐预设。');
+suppressSay = false;
+return '已套用「圣诞快乐」整套预设。';
+}
+var _isQ = QUESTION_RE.test(text) || /想知道|为什么|是什么|什么意思|怎么回事|面板|界面设计/.test(text) || /[呢吗？?]$/.test(text);
     var p25 = null;
     try { if (window.__b25 && __b25.plan) p25 = __b25.plan(text); } catch (e) { p25 = null; }
     var acts25 = (p25 && p25.steps) ? p25.steps.map(function (s) { return s.action; }) : [];
@@ -42550,8 +42689,13 @@ execSteps(steps, '');
 suppressSay = false;
 return doneMsg;
 }
-if (hasAny(text, CHAT_WORDS)) { routeChat(raw.trim()); suppressSay = false; return null;}
-if (hasAny(text, CMD_VERBS)) { routeHandoff(raw.trim()); suppressSay = false; return null;}
+if (_isQ && /在哪|哪儿|哪里|找不到|什么地方/.test(text) && !/预设|圣诞树细节/.test(text)) { routeGuide(raw.trim()); suppressSay = false; return '我带你去找。';}
+if (_isQ || hasAny(text, CHAT_WORDS)) { routeChat._cmd = false; routeChat(raw.trim()); suppressSay = false; return null;}
+if (hasAny(text, CMD_VERBS)) {
+if (bailianKey() && (aiCfgRaw().proxy || '').trim() && window.__b14 && __b14.chatOnce) { routeChat._cmd = true; routeChat(raw.trim()); }
+else routeHandoff(raw.trim());
+suppressSay = false; return null;
+}
 routeUnknown(raw.trim());
 suppressSay = false;
 return null;
@@ -42561,10 +42705,11 @@ var text = String(raw || '').replace(/\s+/g, '');
 if (!text) return null;
 if (ACK_RE.test(text)) return handleText(raw, { fromChat: true});
 if (/^(撤销|撤回|退回刚才|撤销刚才)/.test(text)) return handleText(raw, { fromChat: true});
-if (/^(?:你)?(?:帮我|请)?(?:打开|开启|跳转到|跳到|进入|去).+/.test(text)) {
+if (/^(?:你)?(?:帮我|请|带我)?(?:打开|开启|跳转到|跳到|进入|去|看看|看一下|调出|唤出).+/.test(text)) {
 var m = handleText(raw, { fromChat: true});
 if (m) return m;
 }
+if (/圣诞快乐|圣诞主题|圣诞套装/.test(text)) return handleText(raw, { fromChat: true});
 if (QUESTION_RE.test(text)) return handleText(raw, { fromChat: true});
 var p25 = null;
 try { if (window.__b25 && __b25.plan) p25 = __b25.plan(text);} catch (e) { p25 = null;}
@@ -42814,7 +42959,7 @@ cloudReady: cloudReady,
 <script>(function () {
   'use strict';
   if (window.__b31) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var $ = function (id) { return document.getElementById(id); };
   function ce(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -43537,7 +43682,7 @@ cloudReady: cloudReady,
 <script>(function () {
   'use strict';
   if (window.__b32) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var $ = function (id) { return document.getElementById(id); };
   function ce(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -43824,7 +43969,7 @@ cloudReady: cloudReady,
 <script>(function () {
   'use strict';
   if (window.__b33) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var $ = function (id) { return document.getElementById(id); };
   function ce(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -44644,7 +44789,7 @@ cloudReady: cloudReady,
 <script>(function () {
   'use strict';
   if (window.__b34) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var $ = function (id) { return document.getElementById(id); };
   function ce(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -45795,7 +45940,7 @@ cloudReady: cloudReady,
 <script>(function () {
   'use strict';
   if (window.__b35) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var BOOT_AT = Date.now();
   var $ = function (id) { return document.getElementById(id); };
   function ce(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -46306,7 +46451,7 @@ cloudReady: cloudReady,
 <script>(function () {
   'use strict';
   if (window.__b37) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var BOOT_AT = Date.now();
   var PATROL_MS = 400;
   var PATROL_WINDOW = 180000;
@@ -46533,7 +46678,7 @@ cloudReady: cloudReady,
 <script>(function () {
   'use strict';
   if (window.__b38) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var $ = function (id) { return document.getElementById(id); };
   function ce(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -47574,7 +47719,7 @@ cloudReady: cloudReady,
 <script>(function () {
   'use strict';
   if (window.__b39) return;
-  var VERSION = 'v1163.23';
+  var VERSION = 'v1163.24';
   var $ = function (id) { return document.getElementById(id); };
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function ready() { return window.__gtReady === true && window.__gt && window.GTKB; }
@@ -54372,6 +54517,16 @@ html.b64x-on #panel .p-scroll { overflow-x: hidden !important; }
   function xRoute(id, label) {
     X.suppressGuide = id !== 'guide';
     if (id === 'xmas') { xApplyXmas(); return; }
+    if (id === 'sound') {
+      var bm = document.getElementById('btnMusic');
+      var wasOn = !!(bm && (bm.textContent || '').indexOf('音乐：开') >= 0);
+      if (wasOn && bm) bm.click();
+      try { localStorage.setItem('gtMusic', '0'); } catch (e) {}
+      try { document.querySelectorAll('audio').forEach(function (a) { try { a.pause(); } catch (e) {} }); } catch (e) {}
+      xCloseAll(null); xSyncChrome();
+      xReceipt(wasOn ? '声音已关 · 刷新不会自己响' : '声音本来就关着');
+      return;
+    }
     if (id === 'card') { xCloseAll('card'); openCard(window.innerWidth - 180, 120); xReceipt('浮卡 · 拖标题可以挪位置'); xSyncChrome(); return; }
     if (id === 'color') { xOpenColor(); return; }
      if (id === 'voice') { xCloseAll('panel'); if (window.__b30 && __b30.openDesk) { __b30.openDesk(); xReceipt('小星说话 · 点麦克风就能说');} else if (window.__b5 && __b5.openVoice) { __b5.openVoice(); xReceipt('小星说话 · 点麦克风就能说');} else xReceipt('语音还没就绪，稍等再点'); setTimeout(xSyncChrome, 450); return;}
@@ -54433,6 +54588,7 @@ html.b64x-on #panel .p-scroll { overflow-x: hidden !important; }
     ['shape', '🎄', '造型', '换样子'],
     ['text', '✍️', '写字', '写字成形'],
     ['music', '🎵', '音乐', '导入 / 播放'],
+    ['sound', '🔇', '关声音', '音乐嘟嘟声一键关'],
     ['star', '💬', '小星台面', '说话调效果 · 聊天'],
     ['voice', '🎙', '小星说话', '云耳朵 · 出声回答'],
     ['fx', '✨', '加效果', '特效与背景'],
@@ -54817,7 +54973,7 @@ html.b64x-on #panel .p-scroll { overflow-x: hidden !important; }
 (function () {
   'use strict';
   if (window.__b65) return;
-  var B65 = { version: 'v1163.23', fuseAligns: 0, placeShows: 0, lastPlace: null };
+  var B65 = { version: 'v1163.24', fuseAligns: 0, placeShows: 0, lastPlace: null };
   window.__b65 = B65;
   function $(id) { return document.getElementById(id); }
   function ce(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
